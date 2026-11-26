@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid, List, Plus, Search, Trash2, X } from "lucide-react";
+import { Download, LayoutGrid, List, Plus, Search, Trash2, X } from "lucide-react";
 import { ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -81,6 +81,13 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+function downloadCsv(filename: string, rows: string[][]) {
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+}
+
 export default function AssetsPage() {
   const { data: assets } = useAssets();
   const removeAsset = useRemoveAsset();
@@ -109,9 +116,10 @@ export default function AssetsPage() {
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Substation assets</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Browse, inspect, add, or remove equipment. Open any asset for 3D inspection and maintenance history.</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">
-          <Plus className="h-4 w-4" /> Add asset
-        </button>
+        <div className="flex gap-2">
+          <button onClick={() => downloadCsv("asset-inventory.csv", [["ID","Name","Substation","Type","Condition","Condition Score","Age Years","Lead Time Months","Last Inspection","Replacement Cost USD"], ...filtered.map((a)=>{ const age=Math.max(0,Math.round((REFERENCE_DATE.getTime()-new Date(a.installDate).getTime())/(365.25*24*3600*1000))); return [a.id,a.name,a.substation,a.assetType,a.condition,String(a.conditionScore),String(age),String(a.leadTimeMonths),a.lastInspectionDate,String(a.replacementCostUsd)]; })])} className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"><Download className="h-4 w-4" />Export CSV</button>
+          <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"><Plus className="h-4 w-4" /> Add asset</button>
+        </div>
       </div>
 
       <Card className="border-border/70">

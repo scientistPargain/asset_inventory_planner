@@ -138,3 +138,57 @@ export async function deleteDamageMarker(markerId: string): Promise<void> {
   const { error } = await supabase.from("damage_markers").delete().eq("id", markerId);
   if (error) throw error;
 }
+
+export async function updateAsset(asset: Asset): Promise<void> {
+  const { error } = await supabase.from("assets").update({
+    name: asset.name,
+    asset_type: asset.assetType,
+    substation: asset.substation,
+    manufacturer: asset.manufacturer,
+    model: asset.model,
+    serial_number: asset.serialNumber,
+    install_date: asset.installDate,
+    expected_life_years: asset.expectedLifeYears,
+    condition: asset.condition,
+    condition_score: asset.conditionScore,
+    criticality: asset.criticality,
+    replacement_cost_usd: asset.replacementCostUsd,
+    lead_time_months: asset.leadTimeMonths,
+    last_inspection_date: asset.lastInspectionDate,
+    notes: asset.notes,
+  }).eq("id", asset.id);
+  if (error) throw error;
+}
+
+export async function insertMaintenanceRecord(assetId: string, m: MaintenanceRecord): Promise<void> {
+  const { error } = await supabase.from("maintenance_records").insert({
+    id: m.id,
+    asset_id: assetId,
+    date: m.date,
+    type: m.type,
+    summary: m.summary,
+    findings: m.findings,
+    cost_usd: m.costUsd,
+    downtime_hours: m.downtimeHours,
+    technician: m.technician,
+  });
+  if (error) throw error;
+}
+
+export async function updateMaintenanceRecord(m: MaintenanceRecord): Promise<void> {
+  const { error } = await supabase.from("maintenance_records").update({
+    date: m.date,
+    type: m.type,
+    summary: m.summary,
+    findings: m.findings,
+    cost_usd: m.costUsd,
+    downtime_hours: m.downtimeHours,
+    technician: m.technician,
+  }).eq("id", m.id);
+  if (error) throw error;
+}
+
+export async function deleteMaintenanceRecord(id: string): Promise<void> {
+  const { error } = await supabase.from("maintenance_records").delete().eq("id", id);
+  if (error) throw error;
+}
