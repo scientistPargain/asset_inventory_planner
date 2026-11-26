@@ -8,8 +8,7 @@ import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useAsset } from "@/hooks/use-assets";
-import { useAssetStore } from "@/lib/store";
+import { useAddDamageMarker, useAsset, useRemoveDamageMarker } from "@/hooks/use-assets";
 import { buildPlanItem } from "@/lib/scoring";
 import { formatDate, formatUsd } from "@/lib/format";
 import type { DamageMarker } from "@/lib/types";
@@ -22,8 +21,8 @@ const Asset3DViewer = dynamic(() => import("@/components/asset-3d-viewer").then(
 function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: asset, isLoading } = useAsset(id);
-  const addDamageMarker = useAssetStore((s) => s.addDamageMarker);
-  const removeDamageMarker = useAssetStore((s) => s.removeDamageMarker);
+  const addDamageMarker = useAddDamageMarker(id);
+  const removeDamageMarker = useRemoveDamageMarker(id);
   const planItem = useMemo(() => (asset ? buildPlanItem(asset) : null), [asset]);
   const [pendingPoint, setPendingPoint] = useState<[number, number, number] | null>(null);
   const [note, setNote] = useState("");
@@ -44,16 +43,16 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
   const saveMarker = () => {
     if (!pendingPoint || !note.trim()) return;
-    addDamageMarker(asset.id, {
-      id: `DMG-${Date.now()}`,
-      position: pendingPoint,
-      note: note.trim(),
-      severity,
-      createdAt: new Date().toISOString(),
-    });
-    setPendingPoint(null);
-    setNote("");
-    setSeverity("Medium");
+    addDamageMarker.mutate(
+      {
+        id: `DMG-${Date.now()}`,
+        position: pendingPoint,
+        note: note.trim(),
+        severity,
+        createdAt: new Date().toISOString(),
+      },
+      { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); } },
+    );
   };
 
   return (
@@ -88,7 +87,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
             <Asset3DViewer
               asset={asset}
               onAddMarker={(pos) => { setPendingPoint(pos); }}
-              onRemoveMarker={(markerId) => removeDamageMarker(asset.id, markerId)}
+              onRemoveMarker={(markerId) => removeDamageMarker.mutate(markerId)}
             />
             {pendingPoint ? (
               <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-3">
@@ -102,7 +101,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
                   </select>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={saveMarker} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90">Save marker</button>
+                  <button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addDamageMarker.isPending ? "Saving..." : "Save marker"}</button>
                   <button onClick={() => { setPendingPoint(null); setNote(""); }} className="h-8 rounded-md border px-3 text-xs font-medium hover:bg-muted">Cancel</button>
                 </div>
               </div>
@@ -165,7 +164,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
               <div key={m.id} className="rounded-md border border-border/70 p-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{m.severity} severity</span>
-                  <button onClick={() => removeDamageMarker(asset.id, m.id)} className="text-xs text-critical hover:underline">Remove</button>
+                  <button onClick={() => removeDamageMarker.mutate(m.id)} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button>
                 </div>
                 <div className="mt-1 text-muted-foreground">{m.note}</div>
                 <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n) => n.toFixed(2)).join(", ")}]</div>

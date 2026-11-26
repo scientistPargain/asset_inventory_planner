@@ -9,10 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useAssets } from "@/hooks/use-assets";
+import { useAddAsset, useAssets, useRemoveAsset } from "@/hooks/use-assets";
 import { REFERENCE_DATE } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { useAssetStore } from "@/lib/store";
 import type { Asset, AssetType, Condition } from "@/lib/types";
 
 const emptyForm = {
@@ -23,7 +22,7 @@ const emptyForm = {
 };
 
 function AddAssetModal({ onClose }: { onClose: () => void }) {
-  const addAsset = useAssetStore((s) => s.addAsset);
+  const addAsset = useAddAsset();
   const [f, setF] = useState(emptyForm);
   const set = (k: string, v: unknown) => setF((p) => ({ ...p, [k]: v }));
   const submit = (e: React.FormEvent) => {
@@ -41,8 +40,7 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
       maintenanceHistory: [],
       damageMarkers: [],
     };
-    addAsset(asset);
-    onClose();
+    addAsset.mutate(asset, { onSuccess: onClose });
   };
   const field = "h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
   return (
@@ -76,7 +74,7 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="h-9 rounded-md border px-4 text-sm font-medium hover:bg-muted">Cancel</button>
-          <button type="submit" className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">Add asset</button>
+          <button type="submit" disabled={addAsset.isPending} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addAsset.isPending ? "Adding..." : "Add asset"}</button>
         </div>
       </motion.form>
     </div>
@@ -85,7 +83,7 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
 
 export default function AssetsPage() {
   const { data: assets } = useAssets();
-  const removeAsset = useAssetStore((s) => s.removeAsset);
+  const removeAsset = useRemoveAsset();
   const [q, setQ] = useState("");
   const [substation, setSubstation] = useState("all");
   const [condition, setCondition] = useState("all");
@@ -158,7 +156,7 @@ export default function AssetsPage() {
                       </div>
                       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                         <span>Last inspection {formatDate(a.lastInspectionDate)}</span>
-                        <button onClick={() => removeAsset(a.id)} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100"><Trash2 className="h-3.5 w-3.5" />Remove</button>
+                        <button onClick={() => removeAsset.mutate(a.id)} disabled={removeAsset.isPending} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button>
                       </div>
                     </motion.div>
                   );
@@ -177,7 +175,7 @@ export default function AssetsPage() {
                           <TableCell>{a.substation}</TableCell><TableCell>{a.assetType}</TableCell><TableCell className="font-mono">{age} yr</TableCell>
                           <TableCell><ConditionBadge condition={a.condition} /></TableCell><TableCell>{formatDate(a.lastInspectionDate)}</TableCell>
                           <TableCell className="text-right font-mono">{a.leadTimeMonths} mo</TableCell>
-                          <TableCell className="text-right"><button onClick={() => removeAsset(a.id)} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical"><Trash2 className="h-4 w-4" /></button></TableCell>
+                          <TableCell className="text-right"><button onClick={() => removeAsset.mutate(a.id)} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></TableCell>
                         </TableRow>
                       );
                     })}
