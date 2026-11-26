@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Suspense, use, useMemo, useState } from "react";
 import { ArrowLeft, Calendar, Clock, Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { toast } from "sonner";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -81,6 +82,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [pendingPoint, setPendingPoint] = useState<[number, number, number] | null>(null);
   const [note, setNote] = useState("");
   const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
+  const [photoUrl, setPhotoUrl] = useState("");
   const [editingAsset, setEditingAsset] = useState(false);
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
@@ -92,7 +94,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
   const saveMarker = () => {
     if (!pendingPoint || !note.trim()) return;
-    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, createdAt: new Date().toISOString() }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); } });
+    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, createdAt: new Date().toISOString(), photoUrl: photoUrl.trim() }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); setPhotoUrl(""); toast.success("Damage marker saved"); }, onError: (e) => toast.error(e.message) });
   };
 
   return (
@@ -122,7 +124,8 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
                   <input value={note} onChange={(e)=>setNote(e.target.value)} placeholder="Describe damage" className={inputCls} />
                   <select value={severity} onChange={(e)=>setSeverity(e.target.value as DamageMarker["severity"])} className={inputCls}><option value="Low">Low severity</option><option value="Medium">Medium severity</option><option value="High">High severity</option></select>
                 </div>
-                <div className="flex gap-2"><button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-50">{addDamageMarker.isPending?"Saving...":"Save marker"}</button><button onClick={()=>{setPendingPoint(null); setNote("");}} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
+                <input value={photoUrl} onChange={(e)=>setPhotoUrl(e.target.value)} placeholder="Photo URL (optional)" className={inputCls} />
+                <div className="flex gap-2"><button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-50">{addDamageMarker.isPending?"Saving...":"Save marker"}</button><button onClick={()=>{setPendingPoint(null); setNote(""); setPhotoUrl("");}} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
               </div>
             ) : <div className="text-xs text-muted-foreground">Damage markers: <span className="font-mono">{asset.damageMarkers.length}</span>. Click a marker in 3D to view or remove it.</div>}
           </CardContent>
@@ -165,6 +168,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
               <div key={m.id} className="rounded-md border border-border/70 p-3 text-sm">
                 <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity</span><button onClick={() => removeDamageMarker.mutate(m.id)} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div>
                 <div className="mt-1 text-muted-foreground">{m.note}</div>
+                {m.photoUrl && <a href={m.photoUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs text-primary hover:underline">View photo</a>}
                 <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div>
               </div>
             ))}

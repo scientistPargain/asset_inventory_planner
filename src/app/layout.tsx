@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { Providers } from "@/components/providers";
+import { Toaster } from "@/components/ui/sonner";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -40,6 +41,7 @@ export default function RootLayout({
             <Nav />
           </Suspense>
           <div className="flex-1">{children}</div>
+          <Toaster richColors />
           <footer className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
             Demo data for planning decisions. Scoring is transparent and assumption-based — verify before field action.
           </footer>

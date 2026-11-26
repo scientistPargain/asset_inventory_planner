@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, RotateCcw } from "lucide-react";
+import { Download, FileText, RotateCcw } from "lucide-react";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -48,8 +48,9 @@ export default function PlanPage() {
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Replacement &amp; maintenance plan</h1>
           <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Ranked by transparent scoring. Adjust weights to see how priorities change. Reference date: {formatDate(REFERENCE_DATE.toISOString())}.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setWeights(DEFAULT_WEIGHTS)} className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><RotateCcw className="h-4 w-4" />Reset weights</button>
+          <Link href="/report" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><FileText className="h-4 w-4" />Print report</Link>
           <button onClick={exportPlan} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"><Download className="h-4 w-4" />Export CSV</button>
         </div>
       </div>

@@ -28,6 +28,22 @@ export interface DamageMarker {
   note: string;
   severity: "Low" | "Medium" | "High";
   createdAt: string;
+  photoUrl?: string;
+}
+
+export type WorkOrderStatus = "Open" | "Scheduled" | "In Progress" | "Completed" | "Cancelled";
+export type WorkOrderAction = "Replace" | "Maintain" | "Monitor" | "Inspect";
+
+export interface WorkOrder {
+  id: string;
+  assetId: string;
+  title: string;
+  action: WorkOrderAction;
+  status: WorkOrderStatus;
+  dueDate: string;
+  assignee: string;
+  notes: string;
+  createdAt: string;
 }
 
 export interface Asset {

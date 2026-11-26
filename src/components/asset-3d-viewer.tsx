@@ -83,7 +83,7 @@ function Marker({ marker, onRemove }: { marker: DamageMarker; onRemove: () => vo
   return <group position={marker.position}>
     <mesh onClick={(e)=>{e.stopPropagation(); setOpen((v)=>!v);}}><sphereGeometry args={[0.075,20,20]} /><meshStandardMaterial color={severityColor} emissive={severityColor} emissiveIntensity={0.55} /></mesh>
     <mesh position={[0,-0.12,0]}><cylinderGeometry args={[0.01,0.01,0.16,8]} /><meshStandardMaterial color={severityColor} /></mesh>
-    {open && <Html distanceFactor={8} position={[0,0.28,0]}><div className="w-52 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur"><div className="font-medium text-foreground">{marker.severity} severity</div><div className="mt-1 text-muted-foreground">{marker.note}</div><button onClick={onRemove} className="mt-2 text-[11px] font-medium text-critical hover:underline">Remove marker</button></div></Html>}
+    {open && <Html distanceFactor={8} position={[0,0.28,0]}><div className="w-56 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur"><div className="font-medium text-foreground">{marker.severity} severity</div><div className="mt-1 text-muted-foreground">{marker.note}</div>{marker.photoUrl && <a href={marker.photoUrl} target="_blank" rel="noreferrer" className="mt-2 block text-primary hover:underline">View photo</a>}<button onClick={onRemove} className="mt-2 text-[11px] font-medium text-critical hover:underline">Remove marker</button></div></Html>}
   </group>;
 }
 

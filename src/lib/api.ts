@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import type { Asset, DamageMarker, MaintenanceRecord } from "./types";
+import type { Asset, DamageMarker, MaintenanceRecord, WorkOrder } from "./types";
 
 type AssetRow = {
   id: string;
@@ -38,6 +38,7 @@ type AssetRow = {
     note: string;
     severity: DamageMarker["severity"];
     created_at: string;
+    photo_url?: string;
   }>;
 };
 
@@ -65,6 +66,7 @@ function mapAsset(row: AssetRow): Asset {
       note: m.note,
       severity: m.severity,
       createdAt: m.created_at,
+      photoUrl: m.photo_url ?? "",
     })),
     maintenanceHistory: (row.maintenance_records ?? []).map((m) => ({
       id: m.id,
@@ -130,6 +132,7 @@ export async function insertDamageMarker(assetId: string, marker: DamageMarker):
     note: marker.note,
     severity: marker.severity,
     created_at: marker.createdAt,
+    photo_url: marker.photoUrl ?? "",
   });
   if (error) throw error;
 }
@@ -190,5 +193,29 @@ export async function updateMaintenanceRecord(m: MaintenanceRecord): Promise<voi
 
 export async function deleteMaintenanceRecord(id: string): Promise<void> {
   const { error } = await supabase.from("maintenance_records").delete().eq("id", id);
+  if (error) throw error;
+}
+
+type WorkOrderRow = { id: string; asset_id: string; title: string; action: WorkOrder["action"]; status: WorkOrder["status"]; due_date: string; assignee: string; notes: string; created_at: string };
+function mapWorkOrder(r: WorkOrderRow): WorkOrder { return { id: r.id, assetId: r.asset_id, title: r.title, action: r.action, status: r.status, dueDate: r.due_date, assignee: r.assignee, notes: r.notes, createdAt: r.created_at }; }
+
+export async function fetchWorkOrders(): Promise<WorkOrder[]> {
+  const { data, error } = await supabase.from("work_orders").select("*").order("due_date");
+  if (error) throw error;
+  return (data as WorkOrderRow[]).map(mapWorkOrder);
+}
+
+export async function insertWorkOrder(w: WorkOrder): Promise<void> {
+  const { error } = await supabase.from("work_orders").insert({ id: w.id, asset_id: w.assetId, title: w.title, action: w.action, status: w.status, due_date: w.dueDate, assignee: w.assignee, notes: w.notes, created_at: w.createdAt });
+  if (error) throw error;
+}
+
+export async function updateWorkOrder(w: WorkOrder): Promise<void> {
+  const { error } = await supabase.from("work_orders").update({ title: w.title, action: w.action, status: w.status, due_date: w.dueDate, assignee: w.assignee, notes: w.notes }).eq("id", w.id);
+  if (error) throw error;
+}
+
+export async function deleteWorkOrder(id: string): Promise<void> {
+  const { error } = await supabase.from("work_orders").delete().eq("id", id);
   if (error) throw error;
 }
