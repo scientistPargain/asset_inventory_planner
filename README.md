@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Asset Inventory Planner
 
-## Getting Started
+A demo web app for utility substation asset planning. It helps planners monitor asset condition, age, and maintenance history, then produces a prioritized replacement/maintenance plan with transparent reasoning.
 
-First, run the development server:
+## What it includes
+
+- **Dashboard** — inventory health snapshot, high-risk count, replacement capital, and top priorities.
+- **Asset inventory** — searchable/filterable substation assets with condition, age, lead time, and last inspection.
+- **Asset detail** — full record, maintenance history timeline/table, and plan recommendation.
+- **Prioritized plan** — Replace/Maintain/Monitor ranking with score, suggested date, lead-time-aware order date, and plain-language reasoning.
+- **Transparent scoring** — weighted factors shown in UI: condition, age/life used, maintenance recency, criticality, and procurement lead time.
+
+## Tech stack
+
+- Next.js (App Router) + React + TypeScript
+- Tailwind CSS + shadcn/ui
+- TanStack React Query
+- Seeded demo data (TypeScript) — designed to be replaceable with Supabase later
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Assumptions
 
-To learn more about Next.js, take a look at the following resources:
+- Demo uses seeded data and a fixed reference date (`2026-11-26`) for deterministic scoring.
+- Remaining life is estimated as `expectedLifeYears - age`. This is a simple planning heuristic, not a predictive ML model.
+- Priority score is transparent and weighted; weights are visible on the Plan page.
+- Lead-time risk flags assets when estimated remaining life is close to procurement lead time.
+- No authentication, real ERP integration, notifications, or persistent database in v1.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/types.ts` — domain types
+- `src/lib/data.ts` — seeded substation assets and maintenance history
+- `src/lib/scoring.ts` — transparent ranking/scoring logic
+- `src/hooks/` — React Query hooks
+- `src/app/` — Dashboard, Inventory, Asset Detail, Plan pages
