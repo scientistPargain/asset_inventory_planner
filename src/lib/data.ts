@@ -21,6 +21,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 10,
     lastInspectionDate: "2026-09-14",
     notes: "Feeds hospital and emergency services zone; oil moisture trend rising.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-001",
@@ -71,6 +72,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 6,
     lastInspectionDate: "2026-07-22",
     notes: "Main feeder breaker; operation count nearing service threshold.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-004",
@@ -111,6 +113,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 3,
     lastInspectionDate: "2026-10-05",
     notes: "Digital relay with firmware current; no active alarms.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-006",
@@ -151,6 +154,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 9,
     lastInspectionDate: "2026-05-10",
     notes: "High load during summer peak; DGA shows slow gas increase.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-008",
@@ -201,6 +205,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 4,
     lastInspectionDate: "2026-08-30",
     notes: "Operates smoothly; minor corrosion on base frame.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-011",
@@ -241,6 +246,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 8,
     lastInspectionDate: "2026-10-18",
     notes: "SF6 pressure alarms twice this year; breaker is on critical feeder.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-013",
@@ -291,6 +297,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 4,
     lastInspectionDate: "2026-06-12",
     notes: "Used for power factor correction; one canister replaced last year.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-016",
@@ -331,6 +338,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 11,
     lastInspectionDate: "2026-09-28",
     notes: "Stable DGA results; long lead time makes early planning important.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-018",
@@ -371,6 +379,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 7,
     lastInspectionDate: "2025-12-11",
     notes: "Inspection overdue by internal policy; mechanism response slightly slow.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-020",
@@ -411,6 +420,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 2,
     lastInspectionDate: "2026-06-01",
     notes: "Legacy relay; spare parts limited and self-test errors reported.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-022",
@@ -451,6 +461,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 5,
     lastInspectionDate: "2026-03-04",
     notes: "Mechanical wear visible; manual operation requires extra force.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-024",
@@ -491,6 +502,7 @@ export const assets: Asset[] = [
     leadTimeMonths: 4,
     lastInspectionDate: "2026-11-01",
     notes: "Recently inspected; operating within expected range.",
+    damageMarkers: [],
     maintenanceHistory: [
       {
         id: "MH-026",
@@ -505,3 +517,4 @@ export const assets: Asset[] = [
     ],
   },
 ];
+

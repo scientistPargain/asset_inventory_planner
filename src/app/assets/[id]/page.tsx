@@ -1,20 +1,33 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Suspense, use, useMemo } from "react";
-import { ArrowLeft, Calendar, Clock, Wrench } from "lucide-react";
+import { Suspense, use, useMemo, useState } from "react";
+import { ArrowLeft, Calendar, Clock, Plus, Wrench } from "lucide-react";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAsset } from "@/hooks/use-assets";
+import { useAssetStore } from "@/lib/store";
 import { buildPlanItem } from "@/lib/scoring";
 import { formatDate, formatUsd } from "@/lib/format";
+import type { DamageMarker } from "@/lib/types";
+
+const Asset3DViewer = dynamic(() => import("@/components/asset-3d-viewer").then((m) => m.Asset3DViewer), {
+  ssr: false,
+  loading: () => <div className="h-[420px] w-full rounded-lg border border-border/70 bg-muted/40 animate-pulse" />,
+});
 
 function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: asset, isLoading } = useAsset(id);
+  const addDamageMarker = useAssetStore((s) => s.addDamageMarker);
+  const removeDamageMarker = useAssetStore((s) => s.removeDamageMarker);
   const planItem = useMemo(() => (asset ? buildPlanItem(asset) : null), [asset]);
+  const [pendingPoint, setPendingPoint] = useState<[number, number, number] | null>(null);
+  const [note, setNote] = useState("");
+  const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
 
   if (isLoading) {
     return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 text-muted-foreground">Loading asset…</div>;
@@ -28,6 +41,20 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
       </main>
     );
   }
+
+  const saveMarker = () => {
+    if (!pendingPoint || !note.trim()) return;
+    addDamageMarker(asset.id, {
+      id: `DMG-${Date.now()}`,
+      position: pendingPoint,
+      note: note.trim(),
+      severity,
+      createdAt: new Date().toISOString(),
+    });
+    setPendingPoint(null);
+    setNote("");
+    setSeverity("Medium");
+  };
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
@@ -51,24 +78,37 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <Card className="border-border/70">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+        <Card className="border-border/70 overflow-hidden">
           <CardHeader>
-            <CardTitle className="text-xl">Asset details</CardTitle>
-            <CardDescription>Condition, age, and operational context.</CardDescription>
+            <CardTitle className="text-xl">3D inspection</CardTitle>
+            <CardDescription>Rotate, zoom, and click the equipment to mark damage points.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
-            <div><div className="text-muted-foreground">Manufacturer / model</div><div className="font-medium">{asset.manufacturer} {asset.model}</div></div>
-            <div><div className="text-muted-foreground">Serial number</div><div className="font-medium font-mono">{asset.serialNumber}</div></div>
-            <div><div className="text-muted-foreground">Installed</div><div className="font-medium">{formatDate(asset.installDate)} ({planItem.ageYears.toFixed(1)} yr)</div></div>
-            <div><div className="text-muted-foreground">Expected life</div><div className="font-medium">{asset.expectedLifeYears} years ({Math.round(planItem.lifeConsumedPercent)}% used)</div></div>
-            <div><div className="text-muted-foreground">Condition score</div><div className="font-medium font-mono">{asset.conditionScore}/100</div></div>
-            <div><div className="text-muted-foreground">Criticality</div><div className="font-medium font-mono">{asset.criticality}/5</div></div>
-            <div><div className="text-muted-foreground">Replacement cost</div><div className="font-medium">{formatUsd(asset.replacementCostUsd)}</div></div>
-            <div><div className="text-muted-foreground">Procurement lead time</div><div className="font-medium">{asset.leadTimeMonths} months</div></div>
-            <div><div className="text-muted-foreground">Last inspection</div><div className="font-medium">{formatDate(asset.lastInspectionDate)}</div></div>
-            <div><div className="text-muted-foreground">Suggested action by</div><div className="font-medium">{formatDate(planItem.suggestedByDate)}</div></div>
-            <div className="sm:col-span-2"><div className="text-muted-foreground">Notes</div><div className="font-medium">{asset.notes}</div></div>
+          <CardContent className="space-y-4">
+            <Asset3DViewer
+              asset={asset}
+              onAddMarker={(pos) => { setPendingPoint(pos); }}
+              onRemoveMarker={(markerId) => removeDamageMarker(asset.id, markerId)}
+            />
+            {pendingPoint ? (
+              <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-3">
+                <div className="text-sm font-medium flex items-center gap-2"><Plus className="h-4 w-4" />Add damage marker at ({pendingPoint.map((n) => n.toFixed(2)).join(", ")})</div>
+                <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
+                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Describe damage (e.g., oil leak, corrosion, crack)" className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40" />
+                  <select value={severity} onChange={(e) => setSeverity(e.target.value as DamageMarker["severity"])} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="Low">Low severity</option>
+                    <option value="Medium">Medium severity</option>
+                    <option value="High">High severity</option>
+                  </select>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={saveMarker} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90">Save marker</button>
+                  <button onClick={() => { setPendingPoint(null); setNote(""); }} className="h-8 rounded-md border px-3 text-xs font-medium hover:bg-muted">Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-muted-foreground">Damage markers: <span className="font-mono">{asset.damageMarkers.length}</span>. Click a marker in 3D to view or remove it.</div>
+            )}
           </CardContent>
         </Card>
 
@@ -91,6 +131,46 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <Card className="border-border/70">
+          <CardHeader>
+            <CardTitle className="text-xl">Asset details</CardTitle>
+            <CardDescription>Condition, age, and operational context.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
+            <div><div className="text-muted-foreground">Manufacturer / model</div><div className="font-medium">{asset.manufacturer} {asset.model}</div></div>
+            <div><div className="text-muted-foreground">Serial number</div><div className="font-medium font-mono">{asset.serialNumber}</div></div>
+            <div><div className="text-muted-foreground">Installed</div><div className="font-medium">{formatDate(asset.installDate)} ({planItem.ageYears.toFixed(1)} yr)</div></div>
+            <div><div className="text-muted-foreground">Expected life</div><div className="font-medium">{asset.expectedLifeYears} years ({Math.round(planItem.lifeConsumedPercent)}% used)</div></div>
+            <div><div className="text-muted-foreground">Condition score</div><div className="font-medium font-mono">{asset.conditionScore}/100</div></div>
+            <div><div className="text-muted-foreground">Criticality</div><div className="font-medium font-mono">{asset.criticality}/5</div></div>
+            <div><div className="text-muted-foreground">Replacement cost</div><div className="font-medium">{formatUsd(asset.replacementCostUsd)}</div></div>
+            <div><div className="text-muted-foreground">Procurement lead time</div><div className="font-medium">{asset.leadTimeMonths} months</div></div>
+            <div className="sm:col-span-2"><div className="text-muted-foreground">Notes</div><div className="font-medium">{asset.notes}</div></div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/70">
+          <CardHeader>
+            <CardTitle className="text-xl">Damage markers</CardTitle>
+            <CardDescription>Inspection points marked on the 3D model.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {asset.damageMarkers.length === 0 && <div className="text-sm text-muted-foreground">No damage markers yet. Click the 3D model to add one.</div>}
+            {asset.damageMarkers.map((m) => (
+              <div key={m.id} className="rounded-md border border-border/70 p-3 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium">{m.severity} severity</span>
+                  <button onClick={() => removeDamageMarker(asset.id, m.id)} className="text-xs text-critical hover:underline">Remove</button>
+                </div>
+                <div className="mt-1 text-muted-foreground">{m.note}</div>
+                <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n) => n.toFixed(2)).join(", ")}]</div>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

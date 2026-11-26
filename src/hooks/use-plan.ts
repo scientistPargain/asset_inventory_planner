@@ -1,17 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { assets } from "@/lib/data";
+import { useMemo } from "react";
+import { useAssetStore } from "@/lib/store";
 import { buildPlan } from "@/lib/scoring";
-import type { PlanItem } from "@/lib/types";
-
-function getPlan(): Promise<PlanItem[]> {
-  return Promise.resolve(buildPlan(assets));
-}
 
 export function usePlan() {
-  return useQuery({
-    queryKey: ["plan"],
-    queryFn: getPlan,
-  });
+  const assets = useAssetStore((s) => s.assets);
+  const data = useMemo(() => buildPlan(assets), [assets]);
+  return { data, isLoading: false };
 }

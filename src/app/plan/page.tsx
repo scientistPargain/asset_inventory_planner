@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -46,7 +47,8 @@ export default function PlanPage() {
       <div className="space-y-4">
         {isLoading && <div className="text-muted-foreground">Loading plan…</div>}
         {plan?.map((item, index) => (
-          <Card key={item.asset.id} className="border-border/70">
+          <motion.div key={item.asset.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.04, 0.3) }}>
+          <Card className="border-border/70">
             <CardContent className="p-5 sm:p-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
@@ -88,6 +90,7 @@ export default function PlanPage() {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         ))}
       </div>
     </main>

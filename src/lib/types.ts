@@ -22,6 +22,14 @@ export interface MaintenanceRecord {
   technician: string;
 }
 
+export interface DamageMarker {
+  id: string;
+  position: [number, number, number];
+  note: string;
+  severity: "Low" | "Medium" | "High";
+  createdAt: string;
+}
+
 export interface Asset {
   id: string;
   name: string;
@@ -40,6 +48,7 @@ export interface Asset {
   lastInspectionDate: string;
   maintenanceHistory: MaintenanceRecord[];
   notes: string;
+  damageMarkers: DamageMarker[];
 }
 
 export interface PlanItem {
