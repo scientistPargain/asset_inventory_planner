@@ -46,10 +46,14 @@ npm run start
 
 ## Project structure
 
-- `src/lib/types.ts` — domain types
-- `src/lib/supabase.ts` — Supabase client
-- `src/lib/api.ts` — Supabase queries/mutations and DB mapping
-- `src/lib/data.ts` — reference seed data / fixed reference date
-- `src/lib/scoring.ts` — transparent ranking/scoring logic
-- `src/hooks/` — React Query hooks
-- `src/app/` — Dashboard, Inventory, Asset Detail, Plan pages
+- `app/` — Next.js App Router pages (dashboard, inventory, asset detail, plan, report, work orders, login)
+- `api/` — domain clients and interfaces (`AssetsClient`/`IAssetsClient`, `WorkOrdersClient`/`IWorkOrdersClient`)
+- `components/` — UI and feature components
+- `hooks/` — React Query and auth hooks
+- `models/` — shared domain types/interfaces
+- `helpers/` — scoring, formatting, reference data, utilities
+- `supabase/` — Supabase client and SQL migrations
+- `docs/` — research and project notes
+- `scripts/` — project scripts
+- `assets/` — static project assets
+- `public/` — Next.js public files
