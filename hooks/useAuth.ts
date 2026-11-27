@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/supabase/client";
+import { authClient } from "@/api/auth/AuthClient";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => { setUser(data.user ?? null); setLoading(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-  return { user, loading, signOut: () => supabase.auth.signOut() };
-}
 
+  useEffect(() => {
+    authClient.getUser().then(setUser).catch(() => setUser(null)).finally(() => setLoading(false));
+    return authClient.onAuthStateChange(setUser);
+  }, []);
+
+  return { user, loading, signOut: () => authClient.signOut() };
+}
