@@ -7,6 +7,7 @@ import { Download, FileText, RotateCcw } from "lucide-react";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePlan } from "@/hooks/usePlan";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate, formatUsd } from "@/helpers/format";
@@ -69,7 +70,7 @@ export default function PlanPage() {
       </Card>
 
       <div className="space-y-4">
-        {isLoading && <div className="text-muted-foreground">Loading plan…</div>}
+        {isLoading && <div className="space-y-4">{Array.from({length:4}).map((_,i)=><Skeleton key={i} className="h-44 w-full" />)}</div>}
         {plan?.map((item, index) => (
           <motion.div key={item.asset.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.04, 0.3) }}>
           <Card className="border-border/70">

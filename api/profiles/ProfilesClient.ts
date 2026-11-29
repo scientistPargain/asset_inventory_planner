@@ -10,6 +10,7 @@ type ProfileRow = {
   organization: string;
   role: string;
   avatar_url: string;
+  access_role?: "admin" | "member";
   created_at: string;
 };
 
@@ -22,6 +23,7 @@ function mapProfile(row: ProfileRow): Profile {
     organization: row.organization ?? "",
     role: row.role ?? "",
     avatarUrl: row.avatar_url ?? "",
+    accessRole: row.access_role ?? "member",
     createdAt: row.created_at,
   };
 }

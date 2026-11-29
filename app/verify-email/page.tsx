@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/api/auth/AuthClient";
 import { profilesClient } from "@/api/profiles/ProfilesClient";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PENDING_PROFILE_KEY = "pending_profile";
 const input = "h-10 rounded-md border border-input bg-background px-3 text-sm w-full";
@@ -92,5 +93,5 @@ function VerifyEmailContent() {
 }
 
 export default function VerifyEmailPage() {
-  return <Suspense fallback={<main className="mx-auto max-w-md px-4 py-16 text-sm text-muted-foreground">Loading...</main>}><VerifyEmailContent /></Suspense>;
+  return <Suspense fallback={<main className="mx-auto max-w-md px-4 py-16 space-y-3"><Skeleton className="h-10 w-48" /><Skeleton className="h-4 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></main>}><VerifyEmailContent /></Suspense>;
 }

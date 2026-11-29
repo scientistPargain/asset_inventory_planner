@@ -40,6 +40,7 @@ type AssetRow = {
     severity: DamageMarker["severity"];
     created_at: string;
     photo_url?: string;
+    photo_urls?: string[];
   }>;
 };
 
@@ -61,14 +62,18 @@ function mapAsset(row: AssetRow): Asset {
     leadTimeMonths: row.lead_time_months,
     lastInspectionDate: row.last_inspection_date,
     notes: row.notes,
-    damageMarkers: (row.damage_markers ?? []).map((m) => ({
-      id: m.id,
-      position: [m.position_x, m.position_y, m.position_z],
-      note: m.note,
-      severity: m.severity,
-      createdAt: m.created_at,
-      photoUrl: m.photo_url ?? "",
-    })),
+    damageMarkers: (row.damage_markers ?? []).map((m) => {
+      const photos = (m.photo_urls?.length ? m.photo_urls : m.photo_url ? [m.photo_url] : []).filter(Boolean);
+      return {
+        id: m.id,
+        position: [m.position_x, m.position_y, m.position_z],
+        note: m.note,
+        severity: m.severity,
+        createdAt: m.created_at,
+        photoUrl: photos[0] ?? "",
+        photoUrls: photos,
+      };
+    }),
     maintenanceHistory: (row.maintenance_records ?? []).map((m) => ({
       id: m.id,
       date: m.date,
@@ -146,6 +151,7 @@ export class AssetsClient implements IAssetsClient {
   }
 
   async insertDamageMarker(assetId: string, marker: DamageMarker): Promise<void> {
+    const photos = (marker.photoUrls ?? (marker.photoUrl ? [marker.photoUrl] : [])).filter(Boolean).slice(0, 3);
     const { error } = await supabase.from("damage_markers").insert({
       id: marker.id,
       asset_id: assetId,
@@ -155,7 +161,8 @@ export class AssetsClient implements IAssetsClient {
       note: marker.note,
       severity: marker.severity,
       created_at: marker.createdAt,
-      photo_url: marker.photoUrl ?? "",
+      photo_url: photos[0] ?? "",
+      photo_urls: photos,
     });
     if (error) throw error;
   }

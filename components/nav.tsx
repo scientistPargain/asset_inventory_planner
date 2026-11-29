@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, User, Warehouse } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Pencil, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/helpers/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -18,8 +20,21 @@ const links = [
 export function Nav() {
   const pathname = usePathname();
   const { user, loading, signOut } = useAuth();
+  const { data: profile } = useProfile(user?.id);
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+
+  const name = profile?.fullName || (user?.user_metadata?.full_name as string | undefined) || "Account";
+  const avatar = profile?.avatarUrl;
+
   return (
-    <header className="border-b border-border/70 bg-card/80 backdrop-blur-sm sticky top-0 z-40">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/80 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground font-heading text-sm font-semibold">AI</div>
@@ -32,11 +47,32 @@ export function Nav() {
               return <Link key={href} href={href} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><Icon className="h-4 w-4" /><span className="hidden sm:inline">{label}</span></Link>;
             })}
           </nav>
-          {!loading && (user ? <><Link href="/profile" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><User className="h-4 w-4" /><span className="hidden sm:inline">Profile</span></Link><button onClick={async () => { await signOut(); toast.success("Signed out"); }} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button></> : <Link href="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogIn className="h-4 w-4" /><span className="hidden sm:inline">Sign in</span></Link>)}
+          {!loading && (user ? (
+            <div className="relative" ref={menuRef}>
+              <button onClick={() => setOpen((v) => !v)} className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-border bg-muted/40 ring-offset-background transition hover:ring-2 hover:ring-primary/30" aria-label="Open profile menu">
+                {avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : <span className="text-xs font-semibold text-muted-foreground">{(name || user.email || "?").slice(0, 1).toUpperCase()}</span>}
+              </button>
+              {open && (
+                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-border/70 bg-card/95 p-4 shadow-xl backdrop-blur">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 overflow-hidden rounded-full border border-border bg-muted/40">{avatar ? <img src={avatar} alt={name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-muted-foreground">{(name || "?").slice(0, 1).toUpperCase()}</div>}</div>
+                    <div className="min-w-0"><div className="truncate font-medium text-foreground">{name}</div><div className="truncate text-xs text-muted-foreground">{user.email}</div></div>
+                  </div>
+                  <div className="mt-4 space-y-2 text-sm">
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Role</span><span className="truncate text-foreground">{profile?.role || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Organization</span><span className="truncate text-foreground">{profile?.organization || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Phone</span><span className="truncate text-foreground">{profile?.phone || "—"}</span></div>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Link href="/profile" onClick={() => setOpen(false)} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground"><Pencil className="h-3.5 w-3.5" />Edit</Link>
+                    <button onClick={async () => { await signOut(); setOpen(false); toast.success("Signed out"); }} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md border text-sm font-medium text-muted-foreground hover:bg-muted"><LogOut className="h-3.5 w-3.5" />Sign out</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : <Link href="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogIn className="h-4 w-4" /><span className="hidden sm:inline">Sign in</span></Link>)}
         </div>
       </div>
     </header>
   );
 }
-
-

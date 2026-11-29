@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Canvas, ThreeEvent } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Float, Html, OrbitControls, RoundedBox, Text } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import type { Asset, DamageMarker } from "@/models/types";
 
-interface Props { asset: Asset; onAddMarker: (position: [number, number, number]) => void; onRemoveMarker: (markerId: string) => void; }
+interface Props { asset: Asset; onAddMarker: (position: [number, number, number]) => void; onRemoveMarker: (markerId: string) => void; selectedMarkerId?: string | null; onSelectMarker?: (id: string | null) => void; }
 
 function conditionColor(condition: Asset["condition"]) {
   return ({ Good: "#4f8a6b", Fair: "#b8872f", Poor: "#c96a2b", Critical: "#b84a3a" } as const)[condition];
@@ -77,45 +78,66 @@ function AssetModel({ asset }: { asset: Asset }) {
   return <TransformerModel color={color} />;
 }
 
-function Marker({ marker, onRemove }: { marker: DamageMarker; onRemove: () => void }) {
-  const [open, setOpen] = useState(false);
+function Marker({ marker, selected, onSelect, onClose, onRemove }: { marker: DamageMarker; selected: boolean; onSelect: () => void; onClose: () => void; onRemove: () => void }) {
   const severityColor = marker.severity === "High" ? "#b84a3a" : marker.severity === "Medium" ? "#c96a2b" : "#b8872f";
+  const photos = (marker.photoUrls?.length ? marker.photoUrls : marker.photoUrl ? [marker.photoUrl] : []).filter(Boolean);
   return <group position={marker.position}>
-    <mesh onClick={(e)=>{e.stopPropagation(); setOpen((v)=>!v);}}><sphereGeometry args={[0.075,20,20]} /><meshStandardMaterial color={severityColor} emissive={severityColor} emissiveIntensity={0.55} /></mesh>
+    <mesh onClick={(e)=>{e.stopPropagation(); onSelect();}}><sphereGeometry args={[selected ? 0.09 : 0.075,20,20]} /><meshStandardMaterial color={severityColor} emissive={severityColor} emissiveIntensity={selected ? 0.9 : 0.55} /></mesh>
     <mesh position={[0,-0.12,0]}><cylinderGeometry args={[0.01,0.01,0.16,8]} /><meshStandardMaterial color={severityColor} /></mesh>
-    <Html distanceFactor={8} position={[0,0.28,0]} style={{ display: open ? "block" : "none", pointerEvents: open ? "auto" : "none" }}>
-      <div className="w-56 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur">
-        <div className="font-medium text-foreground">{marker.severity} severity</div>
+    <Html distanceFactor={8} position={[0,0.28,0]} style={{ display: selected ? "block" : "none", pointerEvents: selected ? "auto" : "none" }}>
+      <div className="w-64 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur">
+        <div className="flex items-start justify-between gap-2"><div className="font-medium text-foreground">{marker.severity} severity</div><button onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
         <div className="mt-1 text-muted-foreground">{marker.note}</div>
-        {marker.photoUrl && <a href={marker.photoUrl} target="_blank" rel="noreferrer" className="mt-2 block text-primary hover:underline">View photo</a>}
+        {photos.length > 0 && <div className="mt-2 grid grid-cols-3 gap-1.5">{photos.map((url, i) => <a key={url + i} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Damage ${i + 1}`} className="h-16 w-full rounded object-cover border border-border/60" /></a>)}</div>}
         <button onClick={onRemove} className="mt-2 text-[11px] font-medium text-critical hover:underline">Remove marker</button>
       </div>
     </Html>
   </group>;
 }
 
-function Scene({ asset, onAddMarker, onRemoveMarker }: Props) {
-  const ref = useRef<THREE.Group>(null);
-  const handleClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); const p = e.point; onAddMarker([Number(p.x.toFixed(3)), Number(p.y.toFixed(3)), Number(p.z.toFixed(3))]); };
+function Scene({ asset, onAddMarker, onRemoveMarker, selectedMarkerId, onSelectMarker }: Props) {
+  const controls = useRef<OrbitControlsImpl>(null);
+  const { camera } = useThree();
+  const focus = useRef<{ target: THREE.Vector3; cam: THREE.Vector3 } | null>(null);
+
+  useEffect(() => {
+    const m = asset.damageMarkers.find((x) => x.id === selectedMarkerId);
+    if (!m) { focus.current = null; return; }
+    const target = new THREE.Vector3(m.position[0], m.position[1], m.position[2]);
+    const dir = camera.position.clone().sub(controls.current?.target ?? new THREE.Vector3(0, 0.9, 0)).normalize();
+    const cam = target.clone().add(dir.multiplyScalar(3.2));
+    cam.y = Math.max(cam.y, target.y + 0.6);
+    focus.current = { target, cam };
+  }, [selectedMarkerId, asset.damageMarkers, camera]);
+
+  useFrame(() => {
+    if (!focus.current || !controls.current) return;
+    controls.current.target.lerp(focus.current.target, 0.12);
+    camera.position.lerp(focus.current.cam, 0.12);
+    controls.current.update();
+    if (controls.current.target.distanceTo(focus.current.target) < 0.01) focus.current = null;
+  });
+
+  const handleClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); const p = e.point; onAddMarker([Number(p.x.toFixed(3)), Number(p.y.toFixed(3)), Number(p.z.toFixed(3))]); onSelectMarker?.(null); };
   return <>
     <ambientLight intensity={0.65} />
     <directionalLight position={[5,7,4]} intensity={1.3} castShadow />
     <directionalLight position={[-4,3,-3]} intensity={0.35} />
     <Environment preset="city" />
-    <Float floatIntensity={0.15} rotationIntensity={0.08}><group ref={ref} onClick={handleClick}><AssetModel asset={asset} /></group></Float>
-    {asset.damageMarkers.map((m) => <Marker key={m.id} marker={m} onRemove={() => onRemoveMarker(m.id)} />)}
+    <Float floatIntensity={0.15} rotationIntensity={0.08}><group onClick={handleClick}><AssetModel asset={asset} /></group></Float>
+    {asset.damageMarkers.map((m) => <Marker key={m.id} marker={m} selected={selectedMarkerId === m.id} onSelect={() => onSelectMarker?.(selectedMarkerId === m.id ? null : m.id)} onClose={() => onSelectMarker?.(null)} onRemove={() => onRemoveMarker(m.id)} />)}
     <ContactShadows position={[0,0,0]} opacity={0.35} scale={8} blur={2.4} far={3} />
-    <OrbitControls makeDefault minDistance={2.5} maxDistance={9} target={[0,0.9,0]} />
+    <OrbitControls ref={controls} makeDefault minDistance={2.5} maxDistance={9} target={[0,0.9,0]} />
     <gridHelper args={[10,10,"#cfc8bc","#e6e0d6"]} position={[0,-0.01,0]} />
   </>;
 }
 
-export function Asset3DViewer({ asset, onAddMarker, onRemoveMarker }: Props) {
-  return <div className="relative h-[420px] w-full overflow-hidden rounded-lg border border-border/70 bg-gradient-to-b from-[#f3efe8] to-[#e2dbd0]">
+export function Asset3DViewer({ asset, onAddMarker, onRemoveMarker, selectedMarkerId, onSelectMarker }: Props) {
+  return <div className="relative h-[520px] w-full overflow-hidden rounded-lg border border-border/70 bg-gradient-to-b from-[#f3efe8] to-[#e2dbd0]">
     <Canvas camera={{ position: [3.8,2.8,3.8], fov: 45 }}>
-      <Scene asset={asset} onAddMarker={onAddMarker} onRemoveMarker={onRemoveMarker} />
+      <Scene asset={asset} onAddMarker={onAddMarker} onRemoveMarker={onRemoveMarker} selectedMarkerId={selectedMarkerId} onSelectMarker={onSelectMarker} />
     </Canvas>
-    <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-card/90 px-3 py-2 text-[11px] text-muted-foreground shadow-sm backdrop-blur">Drag rotate · Scroll zoom · Click model to place marker · Click marker to inspect</div>
+    <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-card/90 px-3 py-2 text-[11px] text-muted-foreground shadow-sm backdrop-blur">Drag rotate · Scroll zoom · Click model to place marker · Click marker or list to inspect</div>
     <div className="pointer-events-none absolute right-3 top-3 rounded-md bg-card/90 px-3 py-2 text-[11px] text-muted-foreground shadow-sm backdrop-blur"><span className="font-medium text-foreground">Condition:</span> {asset.condition}</div>
   </div>;
 }

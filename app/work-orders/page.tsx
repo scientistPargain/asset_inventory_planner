@@ -5,8 +5,10 @@ import { Download, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAssets } from "@/hooks/useAssets";
 import { useAddWorkOrder, useDeleteWorkOrder, useUpdateWorkOrder, useWorkOrders } from "@/hooks/useWorkOrders";
+import { useAdmin } from "@/hooks/useAdmin";
 import { formatDate } from "@/helpers/format";
 import type { WorkOrder, WorkOrderAction, WorkOrderStatus } from "@/models/types";
 
@@ -17,12 +19,15 @@ export default function WorkOrdersPage() {
   const { data: orders, isLoading } = useWorkOrders();
   const { data: assets } = useAssets();
   const add = useAddWorkOrder(); const update = useUpdateWorkOrder(); const del = useDeleteWorkOrder();
+  const { isAdmin } = useAdmin();
+  const requireAdmin = () => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return false; } return true; };
   const [f, setF] = useState({ assetId: "", title: "", action: "Maintain" as WorkOrderAction, status: "Open" as WorkOrderStatus, dueDate: "", assignee: "", notes: "" });
   useEffect(() => { setF((p) => ({ ...p, dueDate: p.dueDate || new Date().toISOString().slice(0, 10) })); }, []);
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireAdmin()) return;
     if (!f.assetId || !f.title.trim()) { toast.error("Asset and title are required"); return; }
     add.mutate({ id: `WO-${Date.now()}`, ...f, title: f.title.trim(), assignee: f.assignee.trim(), notes: f.notes.trim(), createdAt: new Date().toISOString() }, { onSuccess: () => { toast.success("Work order created"); setF({ ...f, title: "", notes: "" }); }, onError: (e) => toast.error(e.message) });
   };
@@ -56,16 +61,16 @@ export default function WorkOrdersPage() {
         <Table>
           <TableHeader><TableRow><TableHead>Due</TableHead><TableHead>Asset</TableHead><TableHead>Title</TableHead><TableHead>Action</TableHead><TableHead>Status</TableHead><TableHead>Assignee</TableHead><TableHead></TableHead></TableRow></TableHeader>
           <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={7} className="text-muted-foreground">Loading…</TableCell></TableRow>}
+            {isLoading && Array.from({length:5}).map((_,i)=><TableRow key={i}>{Array.from({length:7}).map((__,j)=><TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>)}</TableRow>)}
             {(orders ?? []).map((o) => (
               <TableRow key={o.id}>
                 <TableCell className="font-mono whitespace-nowrap">{formatDate(o.dueDate)}</TableCell>
                 <TableCell>{assets?.find(a=>a.id===o.assetId)?.name ?? o.assetId}</TableCell>
                 <TableCell className="font-medium">{o.title}<div className="text-xs text-muted-foreground">{o.notes}</div></TableCell>
                 <TableCell>{o.action}</TableCell>
-                <TableCell><select className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={o.status} onChange={(e)=>update.mutate({ ...o, status: e.target.value as WorkOrderStatus }, { onSuccess:()=>toast.success("Status updated"), onError:(err)=>toast.error(err.message) })}>{["Open","Scheduled","In Progress","Completed","Cancelled"].map((s)=><option key={s}>{s}</option>)}</select></TableCell>
+                <TableCell><select className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={o.status} onChange={(e)=>{ if (!requireAdmin()) return; update.mutate({ ...o, status: e.target.value as WorkOrderStatus }, { onSuccess:()=>toast.success("Status updated"), onError:(err)=>toast.error(err.message) }); }}>{["Open","Scheduled","In Progress","Completed","Cancelled"].map((s)=><option key={s}>{s}</option>)}</select></TableCell>
                 <TableCell>{o.assignee || "—"}</TableCell>
-                <TableCell className="text-right"><button onClick={()=>del.mutate(o.id, { onSuccess:()=>toast.success("Deleted"), onError:(err)=>toast.error(err.message) })} className="rounded p-1.5 text-critical hover:bg-critical/10"><Trash2 className="h-4 w-4" /></button></TableCell>
+                <TableCell className="text-right"><button onClick={()=>{ if (!requireAdmin()) return; del.mutate(o.id, { onSuccess:()=>toast.success("Deleted"), onError:(err)=>toast.error(err.message) }); }} className="rounded p-1.5 text-critical hover:bg-critical/10"><Trash2 className="h-4 w-4" /></button></TableCell>
               </TableRow>
             ))}
             {!isLoading && (orders ?? []).length === 0 && <TableRow><TableCell colSpan={7} className="text-muted-foreground">No work orders yet.</TableCell></TableRow>}

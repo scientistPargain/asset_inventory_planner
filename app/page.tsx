@@ -8,6 +8,7 @@ import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePlan } from "@/hooks/usePlan";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate, formatUsd } from "@/helpers/format";
@@ -21,7 +22,7 @@ export default function DashboardPage() {
   const { data: plan, isLoading } = usePlan();
 
   if (isLoading || !plan) {
-    return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 text-muted-foreground">Loading dashboard…</div>;
+    return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6"><Skeleton className="h-4 w-40" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({length:4}).map((_,i)=><Skeleton key={i} className="h-28 w-full" />)}</div><div className="grid gap-6 lg:grid-cols-5"><Skeleton className="h-80 lg:col-span-2" /><Skeleton className="h-80 lg:col-span-3" /></div></main>;
   }
 
   const highRisk = plan.filter((p) => p.priorityScore >= 70).length;
