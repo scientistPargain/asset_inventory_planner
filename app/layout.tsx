@@ -37,12 +37,12 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Providers>
-          <Suspense fallback={<div className="h-[61px] border-b border-border/70 bg-card/80" />}>
+          <Suspense fallback={<div className="h-[61px] border-b border-border/70 bg-card/80 print:hidden" />}>
             <Nav />
           </Suspense>
           <div className="flex-1">{children}</div>
           <Toaster richColors />
-          <footer className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
+          <footer className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground print:hidden">
             Demo data for planning decisions. Scoring is transparent and assumption-based — verify before field action.
           </footer>
         </Providers>

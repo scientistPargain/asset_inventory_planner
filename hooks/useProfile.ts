@@ -20,8 +20,8 @@ export function useUpsertProfile(userId: string | undefined) {
   });
 }
 
-export function useProfiles() {
-  return useQuery({ queryKey: ["profiles"], queryFn: () => profilesClient.listProfiles() });
+export function useProfiles(enabled = true) {
+  return useQuery({ queryKey: ["profiles"], queryFn: () => profilesClient.listProfiles(), enabled });
 }
 
 export function useUpdateAccessRole() {

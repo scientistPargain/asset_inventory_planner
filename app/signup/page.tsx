@@ -32,7 +32,7 @@ export default function SignupPage() {
         router.push("/profile");
         return;
       }
-      sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(pending));
+      localStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(pending));
       toast.success("Account created. Enter the OTP sent to your email.");
       router.push(`/verify-email?email=${encodeURIComponent(form.email.trim())}`);
     } catch (err) {
@@ -53,7 +53,7 @@ export default function SignupPage() {
           <input className={input} placeholder="Phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
           <input className={input} placeholder="Organization" value={form.organization} onChange={(e) => set("organization", e.target.value)} />
         </div>
-        <input className={input} placeholder="Role / title" value={form.role} onChange={(e) => set("role", e.target.value)} />
+        <input className={input} placeholder="Job title" value={form.role} onChange={(e) => set("role", e.target.value)} />
         <div className="grid gap-3 sm:grid-cols-2">
           <input className={input} type="password" placeholder="Password *" value={form.password} onChange={(e) => set("password", e.target.value)} />
           <input className={input} type="password" placeholder="Confirm password *" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} />

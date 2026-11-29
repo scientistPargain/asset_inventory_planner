@@ -12,7 +12,7 @@ const input = "h-10 rounded-md border border-input bg-background px-3 text-sm w-
 
 async function ensureProfile(emailFallback: string) {
   const user = await authClient.getUser();
-  const pending = sessionStorage.getItem(PENDING_PROFILE_KEY);
+  const pending = localStorage.getItem(PENDING_PROFILE_KEY) ?? sessionStorage.getItem(PENDING_PROFILE_KEY);
   if (user) {
     const p = pending ? JSON.parse(pending) as { fullName: string; email: string; phone: string; organization: string; role: string } : null;
     await profilesClient.upsertProfile({
@@ -25,6 +25,7 @@ async function ensureProfile(emailFallback: string) {
       avatarUrl: "",
     });
   }
+  localStorage.removeItem(PENDING_PROFILE_KEY);
   sessionStorage.removeItem(PENDING_PROFILE_KEY);
 }
 
