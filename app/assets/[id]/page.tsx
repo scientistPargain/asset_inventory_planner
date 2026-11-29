@@ -10,6 +10,7 @@ import { ImageUpload } from "@/components/image-upload";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAddDamageMarker, useAddMaintenanceRecord, useAsset, useDeleteMaintenanceRecord, useRemoveDamageMarker, useUpdateAsset, useUpdateMaintenanceRecord } from "@/hooks/useAssets";
 import { buildPlanItem } from "@/helpers/scoring";
 import { formatDate, formatUsd } from "@/helpers/format";
@@ -17,7 +18,7 @@ import type { Asset, DamageMarker, MaintenanceRecord } from "@/models/types";
 
 const Asset3DViewer = dynamic(() => import("@/components/asset-3d-viewer").then((m) => m.Asset3DViewer), {
   ssr: false,
-  loading: () => <div className="h-[420px] w-full rounded-lg border border-border/70 bg-muted/40 animate-pulse" />,
+  loading: () => <Skeleton className="h-[520px] w-full rounded-lg" />,
 });
 
 const inputCls = "h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40 w-full";
@@ -83,20 +84,20 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [pendingPoint, setPendingPoint] = useState<[number, number, number] | null>(null);
   const [note, setNote] = useState("");
   const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
-  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
   const [editingAsset, setEditingAsset] = useState(false);
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
 
-  if (isLoading) return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 text-muted-foreground">Loading asset…</div>;
+  if (isLoading) return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
   if (!asset || !planItem) {
     return <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
   }
 
   const saveMarker = () => {
     if (!pendingPoint || !note.trim()) return;
-    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, createdAt: new Date().toISOString(), photoUrl: photoUrl.trim() }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); setPhotoUrl(""); toast.success("Damage marker saved"); }, onError: (e) => toast.error(e.message) });
+    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, createdAt: new Date().toISOString(), photoUrl: photoUrls[0] ?? "", photoUrls }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); setPhotoUrls([]); toast.success("Damage marker saved"); }, onError: (e) => toast.error(e.message) });
   };
 
   return (
@@ -126,8 +127,8 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
                   <input value={note} onChange={(e)=>setNote(e.target.value)} placeholder="Describe damage" className={inputCls} />
                   <select value={severity} onChange={(e)=>setSeverity(e.target.value as DamageMarker["severity"])} className={inputCls}><option value="Low">Low severity</option><option value="Medium">Medium severity</option><option value="High">High severity</option></select>
                 </div>
-                <ImageUpload folder={`damage-markers/${id}`} value={photoUrl} onChange={setPhotoUrl} label="Upload damage photo" previewClassName="h-16 w-16 rounded-md object-cover border border-border/60" />
-                <div className="flex gap-2"><button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-50">{addDamageMarker.isPending?"Saving...":"Save marker"}</button><button onClick={()=>{setPendingPoint(null); setNote(""); setPhotoUrl("");}} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
+                <ImageUpload folder={`damage-markers/${id}`} value={photoUrls} onChange={setPhotoUrls} max={3} label="Add photo" />
+                <div className="flex gap-2"><button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-50">{addDamageMarker.isPending?"Saving...":"Save marker"}</button><button onClick={()=>{setPendingPoint(null); setNote(""); setPhotoUrls([]);}} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
               </div>
             ) : <div className="text-xs text-muted-foreground">Damage markers: <span className="font-mono">{asset.damageMarkers.length}</span>. Click a marker in 3D to view or remove it.</div>}
           </CardContent>
@@ -166,18 +167,20 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
           <CardHeader><CardTitle className="text-xl">Damage markers</CardTitle><CardDescription>Inspection points marked on the 3D model.</CardDescription></CardHeader>
           <CardContent className="space-y-3">
             {asset.damageMarkers.length === 0 && <div className="text-sm text-muted-foreground">No damage markers yet. Click the 3D model to add one.</div>}
-            {asset.damageMarkers.map((m) => (
+            {asset.damageMarkers.map((m) => {
+              const photos = (m.photoUrls?.length ? m.photoUrls : m.photoUrl ? [m.photoUrl] : []).filter(Boolean);
+              return (
               <div key={m.id} onClick={() => setSelectedMarkerId(m.id)} className={`rounded-md border p-3 text-sm cursor-pointer transition-colors ${selectedMarkerId === m.id ? "border-primary bg-primary/5" : "border-border/70 hover:bg-muted/30"}`}>
                 <div className="flex items-start gap-3">
-                  {m.photoUrl ? <img src={m.photoUrl} alt="Damage marker" className="h-14 w-14 shrink-0 rounded object-cover border border-border/60" /> : <div className="h-14 w-14 shrink-0 rounded border border-dashed border-border/70 bg-muted/30" />}
+                  {photos[0] ? <img src={photos[0]} alt="Damage marker" className="h-14 w-14 shrink-0 rounded object-cover border border-border/60" /> : <div className="h-14 w-14 shrink-0 rounded border border-dashed border-border/70 bg-muted/30" />}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity</span><button onClick={(e) => { e.stopPropagation(); removeDamageMarker.mutate(m.id); if (selectedMarkerId === m.id) setSelectedMarkerId(null); }} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div>
+                    <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity{photos.length > 1 ? <span className="ml-1 text-muted-foreground font-normal">· {photos.length} photos</span> : ""}</span><div className="flex items-center gap-2">{selectedMarkerId === m.id && <button onClick={(e) => { e.stopPropagation(); setSelectedMarkerId(null); }} className="text-xs text-muted-foreground hover:text-foreground">Close</button>}<button onClick={(e) => { e.stopPropagation(); removeDamageMarker.mutate(m.id); if (selectedMarkerId === m.id) setSelectedMarkerId(null); }} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div></div>
                     <div className="mt-1 text-muted-foreground">{m.note}</div>
                     <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div>
                   </div>
                 </div>
-              </div>
-            ))}
+              </div>);
+            })}
           </CardContent>
         </Card>
       </div>
@@ -208,7 +211,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function AssetDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 text-muted-foreground">Loading asset…</div>}><AssetDetailContent params={params} /></Suspense>;
+  return <Suspense fallback={<main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
 }
 
 

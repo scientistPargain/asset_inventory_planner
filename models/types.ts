@@ -29,6 +29,7 @@ export interface DamageMarker {
   severity: "Low" | "Medium" | "High";
   createdAt: string;
   photoUrl?: string;
+  photoUrls?: string[];
 }
 
 export type WorkOrderStatus = "Open" | "Scheduled" | "In Progress" | "Completed" | "Cancelled";

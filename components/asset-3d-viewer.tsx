@@ -78,17 +78,17 @@ function AssetModel({ asset }: { asset: Asset }) {
   return <TransformerModel color={color} />;
 }
 
-function Marker({ marker, selected, onSelect, onRemove }: { marker: DamageMarker; selected: boolean; onSelect: () => void; onRemove: () => void }) {
+function Marker({ marker, selected, onSelect, onClose, onRemove }: { marker: DamageMarker; selected: boolean; onSelect: () => void; onClose: () => void; onRemove: () => void }) {
   const severityColor = marker.severity === "High" ? "#b84a3a" : marker.severity === "Medium" ? "#c96a2b" : "#b8872f";
+  const photos = (marker.photoUrls?.length ? marker.photoUrls : marker.photoUrl ? [marker.photoUrl] : []).filter(Boolean);
   return <group position={marker.position}>
     <mesh onClick={(e)=>{e.stopPropagation(); onSelect();}}><sphereGeometry args={[selected ? 0.09 : 0.075,20,20]} /><meshStandardMaterial color={severityColor} emissive={severityColor} emissiveIntensity={selected ? 0.9 : 0.55} /></mesh>
     <mesh position={[0,-0.12,0]}><cylinderGeometry args={[0.01,0.01,0.16,8]} /><meshStandardMaterial color={severityColor} /></mesh>
     <Html distanceFactor={8} position={[0,0.28,0]} style={{ display: selected ? "block" : "none", pointerEvents: selected ? "auto" : "none" }}>
-      <div className="w-60 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur">
-        <div className="font-medium text-foreground">{marker.severity} severity</div>
+      <div className="w-64 rounded-md border border-border bg-card/95 p-3 text-xs shadow-lg backdrop-blur">
+        <div className="flex items-start justify-between gap-2"><div className="font-medium text-foreground">{marker.severity} severity</div><button onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
         <div className="mt-1 text-muted-foreground">{marker.note}</div>
-        {marker.photoUrl && <img src={marker.photoUrl} alt="Damage marker" className="mt-2 h-28 w-full rounded object-cover border border-border/60" />}
-        {marker.photoUrl && <a href={marker.photoUrl} target="_blank" rel="noreferrer" className="mt-1 block text-primary hover:underline">Open photo</a>}
+        {photos.length > 0 && <div className="mt-2 grid grid-cols-3 gap-1.5">{photos.map((url, i) => <a key={url + i} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Damage ${i + 1}`} className="h-16 w-full rounded object-cover border border-border/60" /></a>)}</div>}
         <button onClick={onRemove} className="mt-2 text-[11px] font-medium text-critical hover:underline">Remove marker</button>
       </div>
     </Html>
@@ -125,7 +125,7 @@ function Scene({ asset, onAddMarker, onRemoveMarker, selectedMarkerId, onSelectM
     <directionalLight position={[-4,3,-3]} intensity={0.35} />
     <Environment preset="city" />
     <Float floatIntensity={0.15} rotationIntensity={0.08}><group onClick={handleClick}><AssetModel asset={asset} /></group></Float>
-    {asset.damageMarkers.map((m) => <Marker key={m.id} marker={m} selected={selectedMarkerId === m.id} onSelect={() => onSelectMarker?.(selectedMarkerId === m.id ? null : m.id)} onRemove={() => onRemoveMarker(m.id)} />)}
+    {asset.damageMarkers.map((m) => <Marker key={m.id} marker={m} selected={selectedMarkerId === m.id} onSelect={() => onSelectMarker?.(selectedMarkerId === m.id ? null : m.id)} onClose={() => onSelectMarker?.(null)} onRemove={() => onRemoveMarker(m.id)} />)}
     <ContactShadows position={[0,0,0]} opacity={0.35} scale={8} blur={2.4} far={3} />
     <OrbitControls ref={controls} makeDefault minDistance={2.5} maxDistance={9} target={[0,0.9,0]} />
     <gridHelper args={[10,10,"#cfc8bc","#e6e0d6"]} position={[0,-0.01,0]} />

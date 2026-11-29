@@ -5,6 +5,7 @@ import { Download, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAssets } from "@/hooks/useAssets";
 import { useAddWorkOrder, useDeleteWorkOrder, useUpdateWorkOrder, useWorkOrders } from "@/hooks/useWorkOrders";
 import { formatDate } from "@/helpers/format";
@@ -56,7 +57,7 @@ export default function WorkOrdersPage() {
         <Table>
           <TableHeader><TableRow><TableHead>Due</TableHead><TableHead>Asset</TableHead><TableHead>Title</TableHead><TableHead>Action</TableHead><TableHead>Status</TableHead><TableHead>Assignee</TableHead><TableHead></TableHead></TableRow></TableHeader>
           <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={7} className="text-muted-foreground">Loading…</TableCell></TableRow>}
+            {isLoading && Array.from({length:5}).map((_,i)=><TableRow key={i}>{Array.from({length:7}).map((__,j)=><TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>)}</TableRow>)}
             {(orders ?? []).map((o) => (
               <TableRow key={o.id}>
                 <TableCell className="font-mono whitespace-nowrap">{formatDate(o.dueDate)}</TableCell>
