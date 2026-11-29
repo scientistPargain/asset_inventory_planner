@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -35,10 +36,10 @@ export default function WorkOrdersPage() {
   const exportCsv = () => downloadCsv("work-orders.csv", [["ID","Asset","Title","Action","Status","Due Date","Assignee","Notes"], ...(orders ?? []).map((o) => [o.id, assets?.find(a=>a.id===o.assetId)?.name ?? o.assetId, o.title, o.action, o.status, o.dueDate, o.assignee, o.notes])]);
 
   return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Scheduling</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Work orders</h1><p className="mt-2 text-sm text-muted-foreground">Schedule maintenance/replacement actions, assign owners, and track status.</p></div>
       <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><Download className="h-4 w-4" />Export CSV</button>
-    </div>
+    </motion.div>
 
     <Card className="mb-6 border-border/70">
       <CardHeader><CardTitle className="text-lg">Create work order</CardTitle></CardHeader>

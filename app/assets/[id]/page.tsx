@@ -11,11 +11,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAddDamageMarker, useAddMaintenanceRecord, useAsset, useDeleteMaintenanceRecord, useRemoveDamageMarker, useUpdateAsset, useUpdateMaintenanceRecord } from "@/hooks/useAssets";
+import { useAddDamageMarker, useAddMaintenanceRecord, useAsset, useDeleteMaintenanceRecord, useRemoveDamageMarker, useUpdateAsset, useUpdateDamageMarker, useUpdateMaintenanceRecord } from "@/hooks/useAssets";
 import { useAdmin } from "@/hooks/useAdmin";
 import { buildPlanItem } from "@/helpers/scoring";
 import { formatDate, formatUsd } from "@/helpers/format";
-import type { Asset, DamageMarker, MaintenanceRecord } from "@/models/types";
+import type { Asset, DamageMarker, DamageMarkerStatus, MaintenanceRecord } from "@/models/types";
 
 const Asset3DViewer = dynamic(() => import("@/components/asset-3d-viewer").then((m) => m.Asset3DViewer), {
   ssr: false,
@@ -78,6 +78,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: asset, isLoading } = useAsset(id);
   const addDamageMarker = useAddDamageMarker(id);
+  const updateDamageMarker = useUpdateDamageMarker(id);
   const removeDamageMarker = useRemoveDamageMarker(id);
   const addMaintenance = useAddMaintenanceRecord(id);
   const updateMaintenance = useUpdateMaintenanceRecord(id);
@@ -90,6 +91,10 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
+  const [markerFilter, setMarkerFilter] = useState<"All" | "High" | "Medium" | "Low" | "Resolved">("All");
+  const [editingMarkerId, setEditingMarkerId] = useState<string | null>(null);
+  const [markerDraft, setMarkerDraft] = useState<{ note: string; severity: DamageMarker["severity"]; status: DamageMarkerStatus }>({ note: "", severity: "Medium", status: "Open" });
+  const filteredMarkers = useMemo(() => (asset?.damageMarkers ?? []).filter((m) => markerFilter === "All" ? true : markerFilter === "Resolved" ? m.status === "Resolved" : m.severity === markerFilter && m.status !== "Resolved"), [asset, markerFilter]);
   const [editingAsset, setEditingAsset] = useState(false);
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
@@ -102,7 +107,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const saveMarker = () => {
     if (!requireAdmin()) return;
     if (!pendingPoint || !note.trim()) return;
-    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, createdAt: new Date().toISOString(), photoUrl: photoUrls[0] ?? "", photoUrls }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); setPhotoUrls([]); toast.success("Damage marker saved"); }, onError: (e) => toast.error(e.message) });
+    addDamageMarker.mutate({ id: `DMG-${Date.now()}`, position: pendingPoint, note: note.trim(), severity, status: "Open", createdAt: new Date().toISOString(), photoUrl: photoUrls[0] ?? "", photoUrls }, { onSuccess: () => { setPendingPoint(null); setNote(""); setSeverity("Medium"); setPhotoUrls([]); toast.success("Damage marker saved"); }, onError: (e) => toast.error(e.message) });
   };
 
   return (
@@ -124,7 +129,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
         <Card className="border-border/70 overflow-hidden">
           <CardHeader><CardTitle className="text-xl">3D inspection</CardTitle><CardDescription>Rotate, zoom, and click the equipment to mark damage points.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
-            <Asset3DViewer asset={asset} onAddMarker={(pos) => { setPendingPoint(pos); setSelectedMarkerId(null); }} onRemoveMarker={(markerId) => { if (!requireAdmin()) return; removeDamageMarker.mutate(markerId); if (selectedMarkerId === markerId) setSelectedMarkerId(null); }} selectedMarkerId={selectedMarkerId} onSelectMarker={setSelectedMarkerId} />
+            <Asset3DViewer asset={{ ...asset, damageMarkers: filteredMarkers }} onAddMarker={(pos) => { setPendingPoint(pos); setSelectedMarkerId(null); }} onRemoveMarker={(markerId) => { if (!requireAdmin()) return; removeDamageMarker.mutate(markerId); if (selectedMarkerId === markerId) setSelectedMarkerId(null); }} selectedMarkerId={selectedMarkerId} onSelectMarker={setSelectedMarkerId} />
             {pendingPoint ? (
               <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-3">
                 <div className="text-sm font-medium flex items-center gap-2"><Plus className="h-4 w-4" />Add damage marker at ({pendingPoint.map((n)=>n.toFixed(2)).join(", ")})</div>
@@ -169,19 +174,25 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
         </Card>
 
         <Card className="border-border/70">
-          <CardHeader><CardTitle className="text-xl">Damage markers</CardTitle><CardDescription>Inspection points marked on the 3D model.</CardDescription></CardHeader>
+          <CardHeader className="gap-3"><div><CardTitle className="text-xl">Damage markers</CardTitle><CardDescription>Inspection points marked on the 3D model.</CardDescription></div><div className="flex flex-wrap gap-2">{(["All","High","Medium","Low","Resolved"] as const).map((f) => <button key={f} onClick={() => setMarkerFilter(f)} className={`rounded-md px-2.5 py-1 text-xs font-medium border ${markerFilter===f?"bg-primary/10 text-primary border-primary/30":"border-border/70 text-muted-foreground hover:bg-muted"}`}>{f}</button>)}</div></CardHeader>
           <CardContent className="space-y-3">
-            {asset.damageMarkers.length === 0 && <div className="text-sm text-muted-foreground">No damage markers yet. Click the 3D model to add one.</div>}
-            {asset.damageMarkers.map((m) => {
+            {filteredMarkers.length === 0 && <div className="text-sm text-muted-foreground">No markers for this filter.</div>}
+            {filteredMarkers.map((m) => {
               const photos = (m.photoUrls?.length ? m.photoUrls : m.photoUrl ? [m.photoUrl] : []).filter(Boolean);
+              const editing = editingMarkerId === m.id;
               return (
               <div key={m.id} onClick={() => setSelectedMarkerId(m.id)} className={`rounded-md border p-3 text-sm cursor-pointer transition-colors ${selectedMarkerId === m.id ? "border-primary bg-primary/5" : "border-border/70 hover:bg-muted/30"}`}>
                 <div className="flex items-start gap-3">
                   {photos[0] ? <img src={photos[0]} alt="Damage marker" className="h-14 w-14 shrink-0 rounded object-cover border border-border/60" /> : <div className="h-14 w-14 shrink-0 rounded border border-dashed border-border/70 bg-muted/30" />}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity{photos.length > 1 ? <span className="ml-1 text-muted-foreground font-normal">· {photos.length} photos</span> : ""}</span><div className="flex items-center gap-2">{selectedMarkerId === m.id && <button onClick={(e) => { e.stopPropagation(); setSelectedMarkerId(null); }} className="text-xs text-muted-foreground hover:text-foreground">Close</button>}<button onClick={(e) => { e.stopPropagation(); if (!requireAdmin()) return; removeDamageMarker.mutate(m.id); if (selectedMarkerId === m.id) setSelectedMarkerId(null); }} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div></div>
-                    <div className="mt-1 text-muted-foreground">{m.note}</div>
-                    <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div>
+                    <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} · {m.status}{photos.length > 1 ? <span className="ml-1 text-muted-foreground font-normal">· {photos.length} photos</span> : ""}</span><div className="flex items-center gap-2">{selectedMarkerId === m.id && <button onClick={(e) => { e.stopPropagation(); setSelectedMarkerId(null); }} className="text-xs text-muted-foreground hover:text-foreground">Close</button>}<button onClick={(e) => { e.stopPropagation(); if (!requireAdmin()) return; setEditingMarkerId(m.id); setMarkerDraft({ note: m.note, severity: m.severity, status: m.status }); }} className="text-xs text-primary hover:underline">Edit</button><button onClick={(e) => { e.stopPropagation(); if (!requireAdmin()) return; removeDamageMarker.mutate(m.id); if (selectedMarkerId === m.id) setSelectedMarkerId(null); }} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div></div>
+                    {!editing ? <><div className="mt-1 text-muted-foreground">{m.note}</div><div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div></> : (
+                      <div className="mt-2 space-y-2" onClick={(e)=>e.stopPropagation()}>
+                        <input className={inputCls} value={markerDraft.note} onChange={(e)=>setMarkerDraft((p)=>({ ...p, note: e.target.value }))} />
+                        <div className="grid grid-cols-2 gap-2"><select className={inputCls} value={markerDraft.severity} onChange={(e)=>setMarkerDraft((p)=>({ ...p, severity: e.target.value as DamageMarker["severity"] }))}><option>Low</option><option>Medium</option><option>High</option></select><select className={inputCls} value={markerDraft.status} onChange={(e)=>setMarkerDraft((p)=>({ ...p, status: e.target.value as DamageMarkerStatus }))}><option>Open</option><option>Resolved</option></select></div>
+                        <div className="flex gap-2"><button onClick={()=>{ if(!requireAdmin()) return; updateDamageMarker.mutate({ ...m, ...markerDraft, resolvedAt: markerDraft.status === "Resolved" ? (m.resolvedAt ?? new Date().toISOString()) : undefined }, { onSuccess:()=>{ setEditingMarkerId(null); toast.success("Marker updated"); }, onError:(e)=>toast.error(e.message) }); }} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground">Save</button><button onClick={()=>setEditingMarkerId(null)} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>);

@@ -1,6 +1,7 @@
 import { supabase } from "@/supabase/client";
 import type { Asset, DamageMarker, MaintenanceRecord } from "@/models/types";
 import type { IAssetsClient } from "./IAssetsClient";
+import { logAudit } from "@/api/audit/AuditClient";
 
 type AssetRow = {
   id: string;
@@ -38,7 +39,9 @@ type AssetRow = {
     position_z: number;
     note: string;
     severity: DamageMarker["severity"];
+    status?: "Open" | "Resolved";
     created_at: string;
+    resolved_at?: string | null;
     photo_url?: string;
     photo_urls?: string[];
   }>;
@@ -69,7 +72,9 @@ function mapAsset(row: AssetRow): Asset {
         position: [m.position_x, m.position_y, m.position_z],
         note: m.note,
         severity: m.severity,
+        status: m.status ?? "Open",
         createdAt: m.created_at,
+        resolvedAt: m.resolved_at ?? undefined,
         photoUrl: photos[0] ?? "",
         photoUrls: photos,
       };
@@ -122,11 +127,13 @@ export class AssetsClient implements IAssetsClient {
       notes: asset.notes,
     });
     if (error) throw error;
+    await logAudit("create", "asset", asset.id, { name: asset.name });
   }
 
   async deleteAsset(id: string): Promise<void> {
     const { error } = await supabase.from("assets").delete().eq("id", id);
     if (error) throw error;
+    await logAudit("delete", "asset", id);
   }
 
   async updateAsset(asset: Asset): Promise<void> {
@@ -148,6 +155,7 @@ export class AssetsClient implements IAssetsClient {
       notes: asset.notes,
     }).eq("id", asset.id);
     if (error) throw error;
+    await logAudit("update", "asset", asset.id, { name: asset.name });
   }
 
   async insertDamageMarker(assetId: string, marker: DamageMarker): Promise<void> {
@@ -160,16 +168,34 @@ export class AssetsClient implements IAssetsClient {
       position_z: marker.position[2],
       note: marker.note,
       severity: marker.severity,
+      status: marker.status ?? "Open",
       created_at: marker.createdAt,
+      resolved_at: marker.resolvedAt ?? null,
       photo_url: photos[0] ?? "",
       photo_urls: photos,
     });
     if (error) throw error;
+    await logAudit("create", "damage_marker", marker.id, { assetId });
+  }
+
+  async updateDamageMarker(marker: DamageMarker): Promise<void> {
+    const photos = (marker.photoUrls ?? (marker.photoUrl ? [marker.photoUrl] : [])).filter(Boolean).slice(0, 3);
+    const { error } = await supabase.from("damage_markers").update({
+      note: marker.note,
+      severity: marker.severity,
+      status: marker.status,
+      resolved_at: marker.resolvedAt ?? null,
+      photo_url: photos[0] ?? "",
+      photo_urls: photos,
+    }).eq("id", marker.id);
+    if (error) throw error;
+    await logAudit("update", "damage_marker", marker.id, { status: marker.status });
   }
 
   async deleteDamageMarker(markerId: string): Promise<void> {
     const { error } = await supabase.from("damage_markers").delete().eq("id", markerId);
     if (error) throw error;
+    await logAudit("delete", "damage_marker", markerId);
   }
 
   async insertMaintenanceRecord(assetId: string, m: MaintenanceRecord): Promise<void> {
@@ -185,6 +211,7 @@ export class AssetsClient implements IAssetsClient {
       technician: m.technician,
     });
     if (error) throw error;
+    await logAudit("create", "maintenance_record", m.id, { assetId });
   }
 
   async updateMaintenanceRecord(m: MaintenanceRecord): Promise<void> {
@@ -198,11 +225,13 @@ export class AssetsClient implements IAssetsClient {
       technician: m.technician,
     }).eq("id", m.id);
     if (error) throw error;
+    await logAudit("update", "maintenance_record", m.id);
   }
 
   async deleteMaintenanceRecord(id: string): Promise<void> {
     const { error } = await supabase.from("maintenance_records").delete().eq("id", id);
     if (error) throw error;
+    await logAudit("delete", "maintenance_record", id);
   }
 }
 

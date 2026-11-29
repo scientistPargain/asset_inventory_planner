@@ -44,6 +44,17 @@ export function useAddDamageMarker(assetId: string) {
   });
 }
 
+export function useUpdateDamageMarker(assetId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (marker: DamageMarker) => assetsClient.updateDamageMarker(marker),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.all });
+      qc.invalidateQueries({ queryKey: keys.one(assetId) });
+    },
+  });
+}
+
 export function useRemoveDamageMarker(assetId: string) {
   const qc = useQueryClient();
   return useMutation({

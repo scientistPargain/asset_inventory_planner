@@ -22,12 +22,16 @@ export interface MaintenanceRecord {
   technician: string;
 }
 
+export type DamageMarkerStatus = "Open" | "Resolved";
+
 export interface DamageMarker {
   id: string;
   position: [number, number, number];
   note: string;
   severity: "Low" | "Medium" | "High";
+  status: DamageMarkerStatus;
   createdAt: string;
+  resolvedAt?: string;
   photoUrl?: string;
   photoUrls?: string[];
 }

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Pencil, Warehouse } from "lucide-react";
+import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Pencil, Users, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/helpers/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 
-const links = [
+const baseLinks = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/assets", label: "Inventory", icon: Warehouse },
   { href: "/plan", label: "Plan", icon: ListOrdered },
@@ -32,6 +32,7 @@ export function Nav() {
 
   const name = profile?.fullName || (user?.user_metadata?.full_name as string | undefined) || "Account";
   const avatar = profile?.avatarUrl;
+  const links = profile?.accessRole === "admin" ? [...baseLinks, { href: "/team", label: "Team", icon: Users }] : baseLinks;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-card/80 backdrop-blur-sm">

@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, FileText, RotateCcw } from "lucide-react";
+import { Download, FileText, RotateCcw, Wrench } from "lucide-react";
+import { toast } from "sonner";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePlan } from "@/hooks/usePlan";
+import { useAddWorkOrder } from "@/hooks/useWorkOrders";
+import { useAdmin } from "@/hooks/useAdmin";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate, formatUsd } from "@/helpers/format";
 import { DEFAULT_WEIGHTS } from "@/helpers/scoring";
@@ -26,6 +29,8 @@ function downloadCsv(filename: string, rows: string[][]) {
 export default function PlanPage() {
   const [weights, setWeights] = useState<ScoringWeights>(DEFAULT_WEIGHTS);
   const { data: plan, isLoading } = usePlan(weights);
+  const addWorkOrder = useAddWorkOrder();
+  const { isAdmin } = useAdmin();
   const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
   const normalized = useMemo(() => {
     const n = { ...weights };
@@ -86,7 +91,7 @@ export default function PlanPage() {
                     <div><span className="text-muted-foreground">Last maintenance:</span> <span className="font-medium font-mono">{Math.round(item.monthsSinceMaintenance)} mo ago</span></div>
                   </div>
                 </div>
-                <div className="min-w-52 rounded-md border border-border/70 bg-muted/30 p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono text-3xl font-semibold">{item.priorityScore}</div><Progress value={item.priorityScore} className="mt-3 h-2" /></div>
+                <div className="min-w-52 rounded-md border border-border/70 bg-muted/30 p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono text-3xl font-semibold">{item.priorityScore}</div><Progress value={item.priorityScore} className="mt-3 h-2" /><button onClick={() => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return; } addWorkOrder.mutate({ id: `WO-${Date.now()}`, assetId: item.asset.id, title: `${item.action}: ${item.asset.name}`, action: item.action, status: "Open", dueDate: item.suggestedByDate, assignee: "", notes: item.reasons[0] ?? "", createdAt: new Date().toISOString() }, { onSuccess: () => toast.success("Work order created"), onError: (e) => toast.error(e.message) }); }} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"><Wrench className="h-3.5 w-3.5" />Create work order</button></div>
               </div>
               <div className="mt-4 rounded-md bg-muted/40 p-4"><div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Why this ranking</div><ul className="space-y-1.5 text-sm text-foreground/90">{item.reasons.map((reason, i) => (<li key={i} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" /><span>{reason}</span></li>))}</ul></div>
             </CardContent>

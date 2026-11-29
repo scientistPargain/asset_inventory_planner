@@ -12,5 +12,7 @@ export interface UpsertProfileInput {
 
 export interface IProfilesClient {
   getProfile: (userId: string) => Promise<Profile | null>;
+  listProfiles: () => Promise<Profile[]>;
   upsertProfile: (input: UpsertProfileInput) => Promise<void>;
+  updateAccessRole: (userId: string, accessRole: Profile["accessRole"]) => Promise<void>;
 }
