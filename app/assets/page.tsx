@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, LayoutGrid, List, Plus, Search, Trash2, X } from "lucide-react";
+import { Copy, Download, LayoutGrid, List, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { ConditionBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -94,9 +94,11 @@ function downloadCsv(filename: string, rows: string[][]) {
 
 export default function AssetsPage() {
   const { data: assets } = useAssets();
+  const addAsset = useAddAsset();
   const removeAsset = useRemoveAsset();
   const { isAdmin } = useAdmin();
   const requireAdmin = () => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return false; } return true; };
+  const fileRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [substation, setSubstation] = useState("all");
   const [condition, setCondition] = useState("all");
@@ -114,6 +116,33 @@ export default function AssetsPage() {
     });
   }, [assets, q, substation, condition]);
 
+  const duplicateAsset = (a: Asset) => {
+    if (!requireAdmin()) return;
+    const copy = { ...a, id: `${a.id}-COPY-${Date.now().toString().slice(-4)}`, name: `${a.name} (Copy)`, serialNumber: `${a.serialNumber}-COPY`, lastInspectionDate: new Date().toISOString().slice(0, 10), maintenanceHistory: [], damageMarkers: [] };
+    addAsset.mutate(copy, { onSuccess: () => toast.success("Asset duplicated"), onError: (e) => toast.error(e.message) });
+  };
+
+  const importCsv = async (file?: File) => {
+    if (!file) return;
+    if (!requireAdmin()) return;
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return toast.error("CSV must have header and at least one row");
+    const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim().toLowerCase());
+    const idx = (n: string) => headers.indexOf(n);
+    let count = 0;
+    for (const line of lines.slice(1)) {
+      const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map((c) => c.replace(/^"|"$/g, "").replace(/""/g, '"')) ?? line.split(",");
+      const get = (n: string) => cols[idx(n)]?.trim() ?? "";
+      const name = get("name"); const id = get("id") || `IMP-${Date.now()}-${count}`;
+      if (!name) continue;
+      const asset: Asset = { id, name, substation: get("substation") || "Unknown", assetType: (get("assettype") || get("type") || "Transformer") as Asset["assetType"], manufacturer: get("manufacturer") || "Unknown", model: get("model") || "Unknown", serialNumber: get("serialnumber") || id, installDate: get("installdate") || "2015-01-01", expectedLifeYears: Number(get("expectedlifeyears") || 30), condition: (get("condition") || "Good") as Asset["condition"], conditionScore: Number(get("conditionscore") || 80), criticality: (Number(get("criticality") || 3) as 1|2|3|4|5), replacementCostUsd: Number(get("replacementcostusd") || 0), leadTimeMonths: Number(get("leadtimemonths") || 6), lastInspectionDate: get("lastinspectiondate") || new Date().toISOString().slice(0,10), notes: get("notes") || "", maintenanceHistory: [], damageMarkers: [] };
+      await new Promise<void>((resolve) => addAsset.mutate(asset, { onSuccess: () => { count++; resolve(); }, onError: () => resolve() }));
+    }
+    toast.success(`Imported ${count} asset(s)`);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -123,6 +152,8 @@ export default function AssetsPage() {
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Browse, inspect, add, or remove equipment. Open any asset for 3D inspection and maintenance history.</p>
         </div>
         <div className="flex gap-2">
+          <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={(e) => importCsv(e.target.files?.[0])} />
+          <button onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"><Upload className="h-4 w-4" />Import CSV</button>
           <button onClick={() => downloadCsv("asset-inventory.csv", [["ID","Name","Substation","Type","Condition","Condition Score","Age Years","Lead Time Months","Last Inspection","Replacement Cost USD"], ...filtered.map((a)=>{ const age=Math.max(0,Math.round((REFERENCE_DATE.getTime()-new Date(a.installDate).getTime())/(365.25*24*3600*1000))); return [a.id,a.name,a.substation,a.assetType,a.condition,String(a.conditionScore),String(age),String(a.leadTimeMonths),a.lastInspectionDate,String(a.replacementCostUsd)]; })])} className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"><Download className="h-4 w-4" />Export CSV</button>
           <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"><Plus className="h-4 w-4" /> Add asset</button>
         </div>
@@ -170,7 +201,7 @@ export default function AssetsPage() {
                       </div>
                       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                         <span>Last inspection {formatDate(a.lastInspectionDate)}</span>
-                        <button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button>
+                        <div className="flex gap-1"><button onClick={() => duplicateAsset(a)} className="inline-flex items-center gap-1 rounded px-2 py-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"><Copy className="h-3.5 w-3.5" />Copy</button><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button></div>
                       </div>
                     </motion.div>
                   );
@@ -189,7 +220,7 @@ export default function AssetsPage() {
                           <TableCell>{a.substation}</TableCell><TableCell>{a.assetType}</TableCell><TableCell className="font-mono">{age} yr</TableCell>
                           <TableCell><ConditionBadge condition={a.condition} /></TableCell><TableCell>{formatDate(a.lastInspectionDate)}</TableCell>
                           <TableCell className="text-right font-mono">{a.leadTimeMonths} mo</TableCell>
-                          <TableCell className="text-right"><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></TableCell>
+                          <TableCell className="text-right"><div className="flex justify-end gap-1"><button onClick={() => duplicateAsset(a)} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-4 w-4" /></button><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></div></TableCell>
                         </TableRow>
                       );
                     })}

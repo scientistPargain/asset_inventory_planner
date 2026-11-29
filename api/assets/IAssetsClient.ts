@@ -7,6 +7,7 @@ export interface IAssetsClient {
   deleteAsset: (id: string) => Promise<void>;
   updateAsset: (asset: Asset) => Promise<void>;
   insertDamageMarker: (assetId: string, marker: DamageMarker) => Promise<void>;
+  updateDamageMarker: (marker: DamageMarker) => Promise<void>;
   deleteDamageMarker: (markerId: string) => Promise<void>;
   insertMaintenanceRecord: (assetId: string, m: MaintenanceRecord) => Promise<void>;
   updateMaintenanceRecord: (m: MaintenanceRecord) => Promise<void>;

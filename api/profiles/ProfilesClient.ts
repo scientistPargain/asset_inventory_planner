@@ -35,6 +35,12 @@ export class ProfilesClient implements IProfilesClient {
     return data ? mapProfile(data as ProfileRow) : null;
   }
 
+  async listProfiles(): Promise<Profile[]> {
+    const { data, error } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data as ProfileRow[]).map(mapProfile);
+  }
+
   async upsertProfile(input: UpsertProfileInput): Promise<void> {
     const { error } = await supabase.from("profiles").upsert({
       id: input.id,
@@ -45,6 +51,11 @@ export class ProfilesClient implements IProfilesClient {
       role: input.role,
       avatar_url: input.avatarUrl,
     });
+    if (error) throw error;
+  }
+
+  async updateAccessRole(userId: string, accessRole: Profile["accessRole"]): Promise<void> {
+    const { error } = await supabase.from("profiles").update({ access_role: accessRole }).eq("id", userId);
     if (error) throw error;
   }
 }
