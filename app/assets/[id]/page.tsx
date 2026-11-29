@@ -6,6 +6,7 @@ import { Suspense, use, useMemo, useState } from "react";
 import { ArrowLeft, Calendar, Clock, Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
+import { ImageUpload } from "@/components/image-upload";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -83,6 +84,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [note, setNote] = useState("");
   const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
   const [editingAsset, setEditingAsset] = useState(false);
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
@@ -116,7 +118,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
         <Card className="border-border/70 overflow-hidden">
           <CardHeader><CardTitle className="text-xl">3D inspection</CardTitle><CardDescription>Rotate, zoom, and click the equipment to mark damage points.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
-            <Asset3DViewer asset={asset} onAddMarker={(pos) => setPendingPoint(pos)} onRemoveMarker={(markerId) => removeDamageMarker.mutate(markerId)} />
+            <Asset3DViewer asset={asset} onAddMarker={(pos) => { setPendingPoint(pos); setSelectedMarkerId(null); }} onRemoveMarker={(markerId) => { removeDamageMarker.mutate(markerId); if (selectedMarkerId === markerId) setSelectedMarkerId(null); }} selectedMarkerId={selectedMarkerId} onSelectMarker={setSelectedMarkerId} />
             {pendingPoint ? (
               <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-3">
                 <div className="text-sm font-medium flex items-center gap-2"><Plus className="h-4 w-4" />Add damage marker at ({pendingPoint.map((n)=>n.toFixed(2)).join(", ")})</div>
@@ -124,7 +126,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
                   <input value={note} onChange={(e)=>setNote(e.target.value)} placeholder="Describe damage" className={inputCls} />
                   <select value={severity} onChange={(e)=>setSeverity(e.target.value as DamageMarker["severity"])} className={inputCls}><option value="Low">Low severity</option><option value="Medium">Medium severity</option><option value="High">High severity</option></select>
                 </div>
-                <input value={photoUrl} onChange={(e)=>setPhotoUrl(e.target.value)} placeholder="Photo URL (optional)" className={inputCls} />
+                <ImageUpload folder={`damage-markers/${id}`} value={photoUrl} onChange={setPhotoUrl} label="Upload damage photo" previewClassName="h-16 w-16 rounded-md object-cover border border-border/60" />
                 <div className="flex gap-2"><button onClick={saveMarker} disabled={addDamageMarker.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-50">{addDamageMarker.isPending?"Saving...":"Save marker"}</button><button onClick={()=>{setPendingPoint(null); setNote(""); setPhotoUrl("");}} className="h-8 rounded-md border px-3 text-xs">Cancel</button></div>
               </div>
             ) : <div className="text-xs text-muted-foreground">Damage markers: <span className="font-mono">{asset.damageMarkers.length}</span>. Click a marker in 3D to view or remove it.</div>}
@@ -165,11 +167,15 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
           <CardContent className="space-y-3">
             {asset.damageMarkers.length === 0 && <div className="text-sm text-muted-foreground">No damage markers yet. Click the 3D model to add one.</div>}
             {asset.damageMarkers.map((m) => (
-              <div key={m.id} className="rounded-md border border-border/70 p-3 text-sm">
-                <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity</span><button onClick={() => removeDamageMarker.mutate(m.id)} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div>
-                <div className="mt-1 text-muted-foreground">{m.note}</div>
-                {m.photoUrl && <a href={m.photoUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs text-primary hover:underline">View photo</a>}
-                <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div>
+              <div key={m.id} onClick={() => setSelectedMarkerId(m.id)} className={`rounded-md border p-3 text-sm cursor-pointer transition-colors ${selectedMarkerId === m.id ? "border-primary bg-primary/5" : "border-border/70 hover:bg-muted/30"}`}>
+                <div className="flex items-start gap-3">
+                  {m.photoUrl ? <img src={m.photoUrl} alt="Damage marker" className="h-14 w-14 shrink-0 rounded object-cover border border-border/60" /> : <div className="h-14 w-14 shrink-0 rounded border border-dashed border-border/70 bg-muted/30" />}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2"><span className="font-medium">{m.severity} severity</span><button onClick={(e) => { e.stopPropagation(); removeDamageMarker.mutate(m.id); if (selectedMarkerId === m.id) setSelectedMarkerId(null); }} disabled={removeDamageMarker.isPending} className="text-xs text-critical hover:underline disabled:opacity-50">Remove</button></div>
+                    <div className="mt-1 text-muted-foreground">{m.note}</div>
+                    <div className="mt-1 font-mono text-[11px] text-muted-foreground">[{m.position.map((n)=>n.toFixed(2)).join(", ")}]</div>
+                  </div>
+                </div>
               </div>
             ))}
           </CardContent>

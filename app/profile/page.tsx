@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpsertProfile } from "@/hooks/useProfile";
+import { ImageUpload } from "@/components/image-upload";
 
 const input = "h-10 rounded-md border border-input bg-background px-3 text-sm w-full";
 
@@ -47,9 +48,9 @@ export default function ProfilePage() {
         <div className="text-sm"><div className="font-medium">{form.fullName || "Your name"}</div><div className="text-muted-foreground">{user.email}</div></div>
       </div>
       <form onSubmit={save} className="mt-6 space-y-3">
+        <ImageUpload folder={`profiles/${user.id}`} value={form.avatarUrl} onChange={(url) => set("avatarUrl", url)} label="Upload profile photo" previewClassName="h-20 w-20 rounded-full object-cover border border-border/60" />
         <input className={input} placeholder="Full name" value={form.fullName} onChange={(e) => set("fullName", e.target.value)} />
         <input className={input} placeholder="Email" value={user.email ?? ""} disabled />
-        <input className={input} placeholder="Profile image URL" value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} />
         <div className="grid gap-3 sm:grid-cols-2">
           <input className={input} placeholder="Phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
           <input className={input} placeholder="Organization" value={form.organization} onChange={(e) => set("organization", e.target.value)} />
