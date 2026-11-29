@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Warehouse } from "lucide-react";
+import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, User, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/helpers/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,7 +32,7 @@ export function Nav() {
               return <Link key={href} href={href} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><Icon className="h-4 w-4" /><span className="hidden sm:inline">{label}</span></Link>;
             })}
           </nav>
-          {!loading && (user ? <button onClick={() => { signOut(); toast.success("Signed out"); }} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button> : <Link href="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogIn className="h-4 w-4" /><span className="hidden sm:inline">Sign in</span></Link>)}
+          {!loading && (user ? <><Link href="/profile" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><User className="h-4 w-4" /><span className="hidden sm:inline">Profile</span></Link><button onClick={async () => { await signOut(); toast.success("Signed out"); }} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button></> : <Link href="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted"><LogIn className="h-4 w-4" /><span className="hidden sm:inline">Sign in</span></Link>)}
         </div>
       </div>
     </header>

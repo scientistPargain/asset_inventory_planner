@@ -86,3 +86,14 @@ export interface ScoringWeights {
   criticality: number;
   leadTime: number;
 }
+
+export interface Profile {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+  organization: string;
+  role: string;
+  avatarUrl: string;
+  createdAt: string;
+}
