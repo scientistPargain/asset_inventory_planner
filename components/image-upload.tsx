@@ -69,13 +69,10 @@ export function ImageUpload({ folder, value, onChange, max = 1, label = "Upload 
   return (
     <div className={className}>
       {variant === "avatar" ? (
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={openFile} className="group relative h-24 w-24 overflow-hidden rounded-full border border-border bg-muted/30">
-            {value[0] ? <img src={value[0]} alt="Profile" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-muted-foreground"><ImagePlus className="h-6 w-6" /></div>}
-            <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100"><ImagePlus className="h-5 w-5 text-white" /></div>
-          </button>
-          <div className="text-sm text-muted-foreground"><div className="font-medium text-foreground">{label}</div><div>Click photo to upload. Crop before saving.</div>{value[0] && <button type="button" onClick={() => onChange([])} className="mt-1 text-xs hover:text-foreground">Remove photo</button>}</div>
-        </div>
+        <button type="button" onClick={openFile} className="group relative h-24 w-24 overflow-hidden rounded-full border border-border bg-muted/30">
+          {value[0] ? <img src={value[0]} alt="Profile" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-muted-foreground"><ImagePlus className="h-6 w-6" /></div>}
+          <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100"><ImagePlus className="h-5 w-5 text-white" /></div>
+        </button>
       ) : (
         <div className="flex flex-wrap gap-2">
           {value.map((url, idx) => (
