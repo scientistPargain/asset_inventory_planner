@@ -9,7 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { toast } from "sonner";
 import { useAddAsset, useAssets, useRemoveAsset } from "@/hooks/useAssets";
+import { useAdmin } from "@/hooks/useAdmin";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate } from "@/helpers/format";
 import type { Asset, AssetType, Condition } from "@/models/types";
@@ -23,10 +25,12 @@ const emptyForm = {
 
 function AddAssetModal({ onClose }: { onClose: () => void }) {
   const addAsset = useAddAsset();
+  const { isAdmin } = useAdmin();
   const [f, setF] = useState(emptyForm);
   const set = (k: string, v: unknown) => setF((p) => ({ ...p, [k]: v }));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAdmin) { toast.error("You must be an admin to perform this action."); return; }
     if (!f.name.trim() || !f.id.trim() || !f.substation.trim()) return;
     const asset: Asset = {
       ...f,
@@ -91,6 +95,8 @@ function downloadCsv(filename: string, rows: string[][]) {
 export default function AssetsPage() {
   const { data: assets } = useAssets();
   const removeAsset = useRemoveAsset();
+  const { isAdmin } = useAdmin();
+  const requireAdmin = () => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return false; } return true; };
   const [q, setQ] = useState("");
   const [substation, setSubstation] = useState("all");
   const [condition, setCondition] = useState("all");
@@ -164,7 +170,7 @@ export default function AssetsPage() {
                       </div>
                       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                         <span>Last inspection {formatDate(a.lastInspectionDate)}</span>
-                        <button onClick={() => removeAsset.mutate(a.id)} disabled={removeAsset.isPending} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button>
+                        <button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="inline-flex items-center gap-1 rounded px-2 py-1 text-critical opacity-0 transition-opacity hover:bg-critical/10 group-hover:opacity-100 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button>
                       </div>
                     </motion.div>
                   );
@@ -183,7 +189,7 @@ export default function AssetsPage() {
                           <TableCell>{a.substation}</TableCell><TableCell>{a.assetType}</TableCell><TableCell className="font-mono">{age} yr</TableCell>
                           <TableCell><ConditionBadge condition={a.condition} /></TableCell><TableCell>{formatDate(a.lastInspectionDate)}</TableCell>
                           <TableCell className="text-right font-mono">{a.leadTimeMonths} mo</TableCell>
-                          <TableCell className="text-right"><button onClick={() => removeAsset.mutate(a.id)} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></TableCell>
+                          <TableCell className="text-right"><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></TableCell>
                         </TableRow>
                       );
                     })}

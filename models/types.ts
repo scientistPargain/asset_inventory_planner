@@ -88,6 +88,8 @@ export interface ScoringWeights {
   leadTime: number;
 }
 
+export type AccessRole = "admin" | "member";
+
 export interface Profile {
   id: string;
   email: string;
@@ -96,5 +98,6 @@ export interface Profile {
   organization: string;
   role: string;
   avatarUrl: string;
+  accessRole: AccessRole;
   createdAt: string;
 }
