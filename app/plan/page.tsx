@@ -84,7 +84,7 @@ export default function PlanPage() {
 
   return (
     <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
-      <p className="mb-4 text-sm text-muted-foreground">Ranked by transparent scoring. Adjust weights to see how priorities change. Reference date: <span className="font-mono tabular-nums">{formatDate(REFERENCE_DATE.toISOString())}</span>.</p>
+      <p className="mb-4 text-sm text-muted-foreground">Ranked by transparent scoring. Adjust weights to see how priorities change. As-of date: <span className="font-mono tabular-nums">{formatDate(REFERENCE_DATE.toISOString())}</span>.</p>
 
       <Card className="mb-6">
         <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">

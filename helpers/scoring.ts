@@ -86,11 +86,15 @@ export function buildPlanItem(asset: Asset, weights: ScoringWeights = DEFAULT_WE
   const action = determineAction(asset, lifeConsumedPercent, remainingLifeMonths);
 
   const reasons: string[] = [];
-  reasons.push(`Condition ${asset.condition} (${asset.conditionScore}/100), contributing ${Math.round(conditionU * weights.condition)} priority points.`);
-  reasons.push(`Age ${ageYears.toFixed(1)} yr of ${asset.expectedLifeYears} yr expected life (${Math.round(lifeConsumedPercent)}% consumed).`);
-  reasons.push(`Last maintenance/inspection ${Math.round(monthsSinceMaintenance)} months ago (${formatDate(lastMaint)}).`);
-  reasons.push(`Criticality ${asset.criticality}/5 for ${asset.substation}; higher criticality increases service impact.`);
-  reasons.push(`Procurement lead time ${asset.leadTimeMonths} months; replacement cost ${asset.replacementCostUsd.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })}.`);
+  const contributions = [
+    { key: "Condition", points: conditionU * weights.condition, text: `Condition ${asset.condition} (${asset.conditionScore}/100), contributing ${Math.round(conditionU * weights.condition)} priority points.` },
+    { key: "Age", points: ageU * weights.age, text: `Age ${ageYears.toFixed(1)} yr of ${asset.expectedLifeYears} yr expected life (${Math.round(lifeConsumedPercent)}% consumed).` },
+    { key: "Maintenance recency", points: maintU * weights.maintenance, text: `Last maintenance/inspection ${Math.round(monthsSinceMaintenance)} month${Math.round(monthsSinceMaintenance) === 1 ? "" : "s"} ago (${formatDate(lastMaint)}).` },
+    { key: "Criticality", points: critU * weights.criticality, text: `Criticality ${asset.criticality}/5 for ${asset.substation}; higher criticality increases service impact.` },
+    { key: "Lead time", points: leadU * weights.leadTime, text: `Procurement lead time ${asset.leadTimeMonths} months; replacement cost ${asset.replacementCostUsd.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })}.` },
+  ].sort((a, b) => b.points - a.points);
+  reasons.push(`Primary driver: ${contributions[0].key} (${Math.round(contributions[0].points)} pts).`);
+  reasons.push(...contributions.map((c) => c.text));
 
   if (leadTimePressure > 0) {
     reasons.push(
@@ -107,10 +111,15 @@ export function buildPlanItem(asset: Asset, weights: ScoringWeights = DEFAULT_WE
   let orderByDate: string | null = null;
 
   if (action === "Replace") {
-    const orderBy = addMonths(REFERENCE_DATE, Math.max(0, remainingLifeMonths - asset.leadTimeMonths - 1));
+    const lifeBasedMonths = Math.max(0, remainingLifeMonths - asset.leadTimeMonths - 1);
+    const conditionCap = asset.condition === "Critical" ? 0 : asset.condition === "Poor" ? 6 : 18;
+    const criticalityCap = asset.criticality >= 5 ? 6 : asset.criticality >= 4 ? 12 : 24;
+    const correctiveCap = correctiveCount >= 2 ? 3 : correctiveCount === 1 ? 6 : 24;
+    const monthsUntilOrder = Math.max(0, Math.min(lifeBasedMonths, conditionCap, criticalityCap, correctiveCap));
+    const orderBy = addMonths(REFERENCE_DATE, monthsUntilOrder);
     orderByDate = toIsoDate(orderBy);
     suggestedByDate = orderByDate;
-    reasons.push(`Suggested action: Replace. Order by ${formatDate(orderByDate)} to allow for ${asset.leadTimeMonths}-month lead time before estimated end-of-life.`);
+    reasons.push(`Suggested action: Replace. Order by ${formatDate(orderByDate)} to allow for ${asset.leadTimeMonths}-month lead time${monthsUntilOrder < lifeBasedMonths ? "; date accelerated by condition/criticality/repair history" : " before estimated end-of-life"}.`);
   } else if (action === "Maintain") {
     const months = asset.condition === "Poor" || monthsSinceMaintenance > 12 ? 1 : 3;
     suggestedByDate = toIsoDate(addMonths(REFERENCE_DATE, months));

@@ -33,7 +33,7 @@ export default function ReportPage() {
           {plan.map((item, i) => (
             <div key={item.asset.id} className="rounded-md border border-border p-4 print:break-inside-avoid">
               <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs">#{i+1}</span><span className="font-semibold">{item.asset.name}</span><span className="text-xs text-muted-foreground print:text-black">{item.asset.substation} · {item.asset.condition} · {item.action} · Score {item.priorityScore}</span></div>
-              <div className="text-xs mt-1 text-muted-foreground print:text-black">Suggested: {formatDate(item.suggestedByDate)} · Order by: {item.orderByDate ? formatDate(item.orderByDate) : "N/A"} · Cost: {formatUsd(item.asset.replacementCostUsd)} · Lead time: {item.asset.leadTimeMonths} mo</div>
+              <div className="text-xs mt-1 text-muted-foreground print:text-black">Suggested: {formatDate(item.suggestedByDate)} · Order by: {item.orderByDate ? formatDate(item.orderByDate) : "N/A"} · {item.action === "Replace" ? "Replacement cost" : "Replacement cost if deferred"}: {formatUsd(item.asset.replacementCostUsd)} · Lead time: {item.asset.leadTimeMonths} mo</div>
               <ul className="mt-2 text-xs list-disc pl-5 space-y-0.5">{item.reasons.map((r, idx)=><li key={idx}>{r}</li>)}</ul>
             </div>
           ))}

@@ -11,6 +11,7 @@ import { useAssets } from "@/hooks/useAssets";
 import { useAddWorkOrder, useDeleteWorkOrder, useUpdateWorkOrder, useWorkOrderHistory, useWorkOrders } from "@/hooks/useWorkOrders";
 import { useAdmin } from "@/hooks/useAdmin";
 import { usePageShell } from "@/components/shell-context";
+import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate } from "@/helpers/format";
 import type { WorkOrder, WorkOrderAction, WorkOrderStatus } from "@/models/types";
 
@@ -135,7 +136,7 @@ export default function WorkOrdersPage() {
                 <TableCell className="text-slate-700">{assets?.find(a => a.id === o.assetId)?.name ?? o.assetId}</TableCell>
                 <TableCell className="font-medium text-slate-900">{o.title}<div className="text-xs text-muted-foreground font-normal">{o.notes || "—"}</div></TableCell>
                 <TableCell><span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">{o.action}</span></TableCell>
-                <TableCell><select className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700" value={o.status} onChange={(e) => { if (!requireAdmin()) return; update.mutate({ workOrder: { ...o, status: e.target.value as WorkOrderStatus }, previous: o }, { onSuccess: () => toast.success("Status updated"), onError: (err) => toast.error(err.message) }); }}>{["Open","Scheduled","In Progress","Completed","Cancelled"].map((s) => <option key={s}>{s}</option>)}</select></TableCell>
+                <TableCell><div className="flex items-center gap-2"><select className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700" value={o.status} onChange={(e) => { if (!requireAdmin()) return; update.mutate({ workOrder: { ...o, status: e.target.value as WorkOrderStatus }, previous: o }, { onSuccess: () => toast.success("Status updated"), onError: (err) => toast.error(err.message) }); }}>{["Open","Scheduled","In Progress","Completed","Cancelled"].map((s) => <option key={s}>{s}</option>)}</select>{!["Completed","Cancelled"].includes(o.status) && new Date(o.dueDate) < REFERENCE_DATE && <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700 border border-red-200">Overdue</span>}</div></TableCell>
                 <TableCell className="text-slate-700">{o.assignee || "—"}</TableCell>
                 <TableCell className="text-right"><div className="flex justify-end gap-1"><button onClick={() => setHistoryFor(o)} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="History"><History className="h-4 w-4" /></button><button onClick={() => { if (requireAdmin()) setEditing(o); }} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="Edit"><Pencil className="h-4 w-4" /></button><button onClick={() => { if (!requireAdmin()) return; del.mutate(o.id, { onSuccess: () => toast.success("Deleted"), onError: (err) => toast.error(err.message) }); }} className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600" title="Delete"><Trash2 className="h-4 w-4" /></button></div></TableCell>
               </TableRow>

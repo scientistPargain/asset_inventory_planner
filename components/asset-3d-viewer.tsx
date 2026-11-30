@@ -120,7 +120,7 @@ function AssetModel({ asset, showLabels }: { asset: Asset; showLabels: boolean }
 }
 
 function Marker({ marker, selected, onSelect, onClose, onRemove }: { marker: DamageMarker; selected: boolean; onSelect: () => void; onClose: () => void; onRemove: () => void }) {
-  const severityColor = marker.severity === "High" ? "#ef4444" : marker.severity === "Medium" ? "#f59e0b" : "#eab308";
+  const severityColor = marker.severity === "High" ? "#ef4444" : marker.severity === "Medium" ? "#f59e0b" : "#06b6d4";
   const photos = (marker.photoUrls?.length ? marker.photoUrls : marker.photoUrl ? [marker.photoUrl] : []).filter(Boolean);
   return <group position={marker.position}>
     <mesh onClick={(e)=>{e.stopPropagation(); onSelect();}}><sphereGeometry args={[selected ? 0.09 : 0.075,20,20]} /><meshStandardMaterial color={severityColor} emissive={severityColor} emissiveIntensity={selected ? 0.9 : 0.55} /></mesh>
@@ -210,7 +210,7 @@ export function Asset3DViewer({ asset, onAddMarker, onRemoveMarker, selectedMark
       <div className="flex items-center gap-3 text-slate-600">
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />High</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-500" />Medium</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-yellow-500" />Low</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-cyan-500" />Low</span>
       </div>
     </div>
     <div className="pointer-events-none absolute bottom-3 right-3 rounded-md border border-slate-200 bg-white/95 px-3 py-2 text-[11px] text-slate-600 shadow-sm backdrop-blur"><span className="font-medium text-slate-800">Condition:</span> {asset.condition}</div>

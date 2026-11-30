@@ -104,8 +104,9 @@ function downloadCsv(filename: string, rows: string[][]) {
 }
 
 function scoreTone(score: number) {
-  if (score < 40) return "text-red-700 bg-red-50 border-red-100";
-  if (score < 70) return "text-amber-700 bg-amber-50 border-amber-100";
+  if (score < 35) return "text-red-700 bg-red-50 border-red-100";
+  if (score < 55) return "text-amber-700 bg-amber-50 border-amber-100";
+  if (score < 80) return "text-blue-700 bg-blue-50 border-blue-100";
   return "text-emerald-700 bg-emerald-50 border-emerald-100";
 }
 
