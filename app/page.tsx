@@ -97,7 +97,7 @@ export default function DashboardPage() {
                 <TableBody>
                   {top.map((item) => (
                     <TableRow key={item.asset.id}>
-                      <TableCell><Link href={`/assets/${item.asset.id}`} className="font-medium text-slate-900 hover:text-primary hover:underline">{item.asset.name}</Link><div className="text-xs text-muted-foreground">{item.asset.substation}</div></TableCell>
+                      <TableCell><Link href={`/assets/detail?id=${item.asset.id}`} className="font-medium text-slate-900 hover:text-primary hover:underline">{item.asset.name}</Link><div className="text-xs text-muted-foreground">{item.asset.substation}</div></TableCell>
                       <TableCell><ConditionBadge condition={item.asset.condition} /></TableCell>
                       <TableCell><ActionBadge action={item.action} /></TableCell>
                       <TableCell className="text-right font-mono tabular-nums font-medium">{item.priorityScore}</TableCell>

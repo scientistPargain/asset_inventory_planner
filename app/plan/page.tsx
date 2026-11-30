@@ -115,7 +115,7 @@ export default function PlanPage() {
             <CardContent className="p-5 sm:p-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3 flex-1">
-                  <div className="flex flex-wrap items-center gap-2"><span className="font-mono tabular-nums text-xs text-muted-foreground">#{index + 1}</span><Link href={`/assets/${item.asset.id}`} className="text-xl font-semibold text-slate-900 hover:text-primary hover:underline">{item.asset.name}</Link><ConditionBadge condition={item.asset.condition} /><ActionBadge action={item.action} /></div>
+                  <div className="flex flex-wrap items-center gap-2"><span className="font-mono tabular-nums text-xs text-muted-foreground">#{index + 1}</span><Link href={`/assets/detail?id=${item.asset.id}`} className="text-xl font-semibold text-slate-900 hover:text-primary hover:underline">{item.asset.name}</Link><ConditionBadge condition={item.asset.condition} /><ActionBadge action={item.action} /></div>
                   <div className="text-sm text-muted-foreground">{item.asset.substation} · {item.asset.assetType} · <span className="font-mono tabular-nums">{item.asset.id}</span> · Replacement <span className="font-mono tabular-nums">{formatUsd(item.asset.replacementCostUsd)}</span> · Lead time <span className="font-mono tabular-nums">{item.asset.leadTimeMonths} mo</span></div>
                   <div className="grid gap-2 text-sm sm:grid-cols-2">
                     <div><span className="text-muted-foreground">Suggested by:</span> <span className="font-medium font-mono tabular-nums">{formatDate(item.suggestedByDate)}</span></div>

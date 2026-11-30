@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Suspense, use, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { ActionBadge, ConditionBadge } from "@/components/status-badge";
@@ -75,8 +76,9 @@ function MaintenanceForm({ initial, onSave, onCancel, saving }: { initial?: Main
   );
 }
 
-function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+function AssetDetailContent() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id") ?? "";
   const { data: asset, isLoading } = useAsset(id);
   const addDamageMarker = useAddDamageMarker(id);
   const updateDamageMarker = useUpdateDamageMarker(id);
@@ -102,7 +104,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
 
   if (isLoading) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
-  if (!asset || !planItem) {
+  if (!id || !asset || !planItem) {
     return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
   }
 
@@ -228,8 +230,6 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-export default function AssetDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
+export default function AssetDetailPage() {
+  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent /></Suspense>;
 }
-
-

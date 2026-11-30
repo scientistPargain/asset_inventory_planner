@@ -205,7 +205,7 @@ export default function AssetsPage() {
                     <motion.div key={a.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="group rounded-lg border border-border/70 bg-card p-4 transition-shadow hover:shadow-md">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <Link href={`/assets/${a.id}`} className="font-heading text-lg font-semibold hover:text-primary hover:underline">{a.name}</Link>
+                          <Link href={`/assets/detail?id=${a.id}`} className="font-heading text-lg font-semibold hover:text-primary hover:underline">{a.name}</Link>
                           <div className="text-xs text-muted-foreground">{a.substation} · {a.assetType}</div>
                         </div>
                         <ConditionBadge condition={a.condition} />
@@ -232,7 +232,7 @@ export default function AssetsPage() {
                       const age = Math.max(0, Math.round((REFERENCE_DATE.getTime() - new Date(a.installDate).getTime()) / (365.25 * 24 * 3600 * 1000)));
                       return (
                         <TableRow key={a.id} className="hover:bg-slate-50/70">
-                          <TableCell><Link href={`/assets/${a.id}`} className="font-medium text-slate-900 hover:text-primary hover:underline">{a.name}</Link><div className="text-xs text-muted-foreground font-mono tabular-nums">{a.id}</div></TableCell>
+                          <TableCell><Link href={`/assets/detail?id=${a.id}`} className="font-medium text-slate-900 hover:text-primary hover:underline">{a.name}</Link><div className="text-xs text-muted-foreground font-mono tabular-nums">{a.id}</div></TableCell>
                           <TableCell className="text-slate-700">{a.substation}</TableCell>
                           <TableCell className="text-slate-700">{a.assetType}</TableCell>
                           <TableCell className="text-right font-mono tabular-nums text-slate-700">{age} yr</TableCell>
