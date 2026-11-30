@@ -3,16 +3,16 @@ import { cn } from "@/helpers/utils";
 import type { Condition, PlanAction } from "@/models/types";
 
 const conditionStyles: Record<Condition, string> = {
-  Good: "bg-good/15 text-good border-good/30",
-  Fair: "bg-warn/15 text-amber-800 border-warn/40",
-  Poor: "bg-orange-500/15 text-orange-800 border-orange-500/30",
-  Critical: "bg-critical/15 text-critical border-critical/30",
+  Good: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Fair: "bg-blue-50 text-blue-700 border-blue-200",
+  Poor: "bg-amber-50 text-amber-700 border-amber-200",
+  Critical: "bg-red-50 text-red-700 border-red-200",
 };
 
 const actionStyles: Record<PlanAction, string> = {
-  Replace: "bg-critical/15 text-critical border-critical/30",
-  Maintain: "bg-warn/15 text-amber-800 border-warn/40",
-  Monitor: "bg-good/15 text-good border-good/30",
+  Replace: "bg-red-50 text-red-700 border-red-200",
+  Maintain: "bg-amber-50 text-amber-700 border-amber-200",
+  Monitor: "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
 export function ConditionBadge({ condition }: { condition: Condition }) {

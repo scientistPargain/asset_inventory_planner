@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { usePlan } from "@/hooks/usePlan";
 import { useAssets } from "@/hooks/useAssets";
+import { usePageShell } from "@/components/shell-context";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate, formatUsd } from "@/helpers/format";
 import { DEFAULT_WEIGHTS } from "@/helpers/scoring";
@@ -9,12 +11,11 @@ import { DEFAULT_WEIGHTS } from "@/helpers/scoring";
 export default function ReportPage() {
   const { data: plan } = usePlan();
   const { data: assets } = useAssets();
+  const actions = useMemo(() => <button onClick={() => window.print()} className="inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-[#1E40AF]">Print / Save PDF</button>, []);
+  usePageShell("Report", actions);
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 print:px-0 print:py-0">
-      <div className="mb-6 flex items-center justify-between print:hidden">
-        <div><h1 className="font-heading text-3xl font-semibold">Asset Planning Report</h1><p className="text-sm text-muted-foreground">Printable summary for procurement and maintenance planning.</p></div>
-        <button onClick={() => window.print()} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Print / Save PDF</button>
-      </div>
+    <main className="w-full max-w-[1680px] mx-auto px-6 py-5 print:px-0 print:py-0">
+      <p className="mb-5 text-sm text-muted-foreground print:hidden">Printable summary for procurement and maintenance planning.</p>
       <div className="hidden print:block mb-6"><h1 className="text-2xl font-semibold">Asset Planning Report</h1><p className="text-sm">Reference date: {formatDate(REFERENCE_DATE.toISOString())}</p></div>
 
       <section className="mb-8">
@@ -22,7 +23,7 @@ export default function ReportPage() {
         <ul className="text-sm list-disc pl-5 space-y-1 text-muted-foreground print:text-black">
           <li>Reference date: {formatDate(REFERENCE_DATE.toISOString())}. Remaining life = expected life - age (heuristic).</li>
           <li>Weights: Condition {DEFAULT_WEIGHTS.condition*100}%, Age {DEFAULT_WEIGHTS.age*100}%, Maintenance {DEFAULT_WEIGHTS.maintenance*100}%, Criticality {DEFAULT_WEIGHTS.criticality*100}%, Lead time {DEFAULT_WEIGHTS.leadTime*100}%.</li>
-          <li>Lead-time risk flags assets when remaining life is close to procurement lead time. Demo data; validate before field action.</li>
+          <li>Lead-time risk flags assets when remaining life is close to procurement lead time.</li>
         </ul>
       </section>
 

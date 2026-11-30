@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAddDamageMarker, useAddMaintenanceRecord, useAsset, useDeleteMaintenanceRecord, useRemoveDamageMarker, useUpdateAsset, useUpdateDamageMarker, useUpdateMaintenanceRecord } from "@/hooks/useAssets";
 import { useAdmin } from "@/hooks/useAdmin";
+import { usePageShell } from "@/components/shell-context";
 import { buildPlanItem } from "@/helpers/scoring";
 import { formatDate, formatUsd } from "@/helpers/format";
 import type { Asset, DamageMarker, DamageMarkerStatus, MaintenanceRecord } from "@/models/types";
@@ -86,6 +87,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { isAdmin } = useAdmin();
   const requireAdmin = () => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return false; } return true; };
   const planItem = useMemo(() => (asset ? buildPlanItem(asset) : null), [asset]);
+  usePageShell(asset?.name ? `Inventory / ${asset.name}` : "Asset Detail");
   const [pendingPoint, setPendingPoint] = useState<[number, number, number] | null>(null);
   const [note, setNote] = useState("");
   const [severity, setSeverity] = useState<DamageMarker["severity"]>("Medium");
@@ -99,9 +101,9 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
 
-  if (isLoading) return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
+  if (isLoading) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
   if (!asset || !planItem) {
-    return <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
+    return <main className="w-full max-w-[1680px] mx-auto px-6 py-5"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
   }
 
   const saveMarker = () => {
@@ -111,18 +113,18 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <Link href="/assets" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to inventory</Link>
-      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{asset.name}</h1>
+          <Link href="/assets" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to inventory</Link>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{asset.name}</h1>
             <ConditionBadge condition={asset.condition} /><ActionBadge action={planItem.action} />
-            <button onClick={() => { if (requireAdmin()) setEditingAsset(true); }} className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"><Pencil className="h-3.5 w-3.5" />Edit</button>
+            <button onClick={() => { if (requireAdmin()) setEditingAsset(true); }} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><Pencil className="h-3.5 w-3.5" />Edit</button>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">{asset.assetType} · {asset.substation} · <span className="font-mono">{asset.id}</span></p>
+          <p className="mt-1 text-sm text-muted-foreground">{asset.assetType} · {asset.substation} · <span className="font-mono tabular-nums">{asset.id}</span></p>
         </div>
-        <div className="rounded-md border border-border/70 bg-card p-4 min-w-52"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono text-3xl font-semibold">{planItem.priorityScore}</div><Progress value={planItem.priorityScore} className="mt-3 h-2" /></div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4 min-w-48 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono tabular-nums text-3xl font-semibold text-slate-950">{planItem.priorityScore}</div><Progress value={planItem.priorityScore} className="mt-3 h-2" /></div>
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
@@ -227,7 +229,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function AssetDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
+  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
 }
 
 

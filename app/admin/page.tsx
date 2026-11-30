@@ -10,6 +10,7 @@ import { useAssets } from "@/hooks/useAssets";
 import { useAuditLogs } from "@/hooks/useAuditLogs";
 import { useProfiles, useUpdateAccessRole } from "@/hooks/useProfile";
 import { useWorkOrders } from "@/hooks/useWorkOrders";
+import { usePageShell } from "@/components/shell-context";
 import { formatDate } from "@/helpers/format";
 
 export default function AdminPage() {
@@ -20,13 +21,16 @@ export default function AdminPage() {
   const { data: auditLogs, isLoading: auditLoading } = useAuditLogs(25, isAdmin);
   const updateRole = useUpdateAccessRole();
 
-  if (loading) return <main className="mx-auto max-w-7xl px-4 py-10"><Skeleton className="h-40 w-full" /></main>;
-  if (!isAdmin) return <main className="mx-auto max-w-3xl px-4 py-16 text-sm text-muted-foreground">You must be an admin to view this page.</main>;
+  usePageShell("Admin");
+
+  if (loading) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5"><Skeleton className="h-40 w-full" /></main>;
+  if (!isAdmin) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 text-sm text-muted-foreground">You must be an admin to view this page.</main>;
 
   const totalUsers = profiles?.length ?? 0;
   const admins = (profiles ?? []).filter((p) => p.accessRole === "admin").length;
   const members = totalUsers - admins;
   const openWorkOrders = (workOrders ?? []).filter((w) => w.status !== "Completed" && w.status !== "Cancelled").length;
+  const nameById = new Map((profiles ?? []).map((p) => [p.id, p.fullName || p.email || p.id]));
 
   const stats = [
     { label: "Total users", value: String(totalUsers), detail: `${admins} admin, ${members} member`, icon: Users },
@@ -36,12 +40,8 @@ export default function AdminPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Administration</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Admin dashboard</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Manage team access, review activity, and monitor system health. Access is role-based; no email hardcoding.</p>
-      </div>
+    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+      <p className="mb-5 text-sm text-muted-foreground">Manage team access, review activity, and monitor system health.</p>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, detail, icon: Icon }) => (
@@ -114,7 +114,7 @@ export default function AdminPage() {
                     <TableCell className="font-medium">{log.action}</TableCell>
                     <TableCell>{log.entityType}</TableCell>
                     <TableCell className="font-mono text-xs">{log.entityId}</TableCell>
-                    <TableCell className="font-mono text-xs">{log.userId ?? "—"}</TableCell>
+                    <TableCell className="text-xs text-foreground"><span title={log.userId ?? undefined}>{log.userId ? (nameById.get(log.userId) ?? "Unknown user") : "—"}</span></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
