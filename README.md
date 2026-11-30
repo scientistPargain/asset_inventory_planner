@@ -29,6 +29,13 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Demo admin account
+
+For demo/operations, use the admin account (only admins can perform multiple operations):
+
+- **Email:** `scientst.deepanshu@gmail.com`
+- **Password:** `Royal@123`
+
 ## Build
 
 ```bash
