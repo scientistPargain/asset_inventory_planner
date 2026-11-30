@@ -48,7 +48,7 @@ function VerifyEmailContent() {
       else return;
       await ensureProfile(params.get("email") ?? "");
       toast.success("Email verified. Welcome!");
-      router.push("/profile");
+      router.push("/");
     };
     run().catch((err) => toast.error(err instanceof Error ? err.message : "Verification failed")).finally(() => setLoading(false));
   }, [params, router]);
@@ -61,7 +61,7 @@ function VerifyEmailContent() {
       await authClient.verifySignupOtp(email.trim(), otp.trim());
       await ensureProfile(email.trim());
       toast.success("Email verified. Welcome!");
-      router.push("/profile");
+      router.push("/");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Verification failed");
     } finally {

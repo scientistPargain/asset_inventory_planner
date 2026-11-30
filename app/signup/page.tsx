@@ -29,7 +29,7 @@ export default function SignupPage() {
         const user = await authClient.getUser();
         if (user) await profilesClient.upsertProfile({ id: user.id, ...pending, email: user.email ?? pending.email, avatarUrl: "" });
         toast.success("Account created.");
-        router.push("/profile");
+        router.push("/");
         return;
       }
       localStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(pending));

@@ -9,6 +9,7 @@ import { cn } from "@/helpers/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useShellState } from "@/components/shell-context";
+import { ProfileModal } from "@/components/profile-modal";
 
 const baseLinks = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -25,7 +26,6 @@ const titles: Record<string, string> = {
   "/work-orders": "Work Orders",
   "/report": "Report",
   "/admin": "Admin",
-  "/profile": "Profile",
 };
 
 function pageTitle(pathname: string) {
@@ -42,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: profile } = useProfile(user?.id);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
@@ -98,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             {menuOpen && (
               <div className="absolute bottom-full left-0 mb-2 w-full rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
-                <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><Pencil className="h-4 w-4" />Profile</Link>
+                <button onClick={() => { setMenuOpen(false); setProfileOpen(true); }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><Pencil className="h-4 w-4" />Profile</button>
                 <button onClick={async () => { await signOut(); setMenuOpen(false); toast.success("Signed out"); }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" />Sign out</button>
               </div>
             )}
@@ -134,6 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <div className="min-h-[calc(100vh-56px)]">{children}</div>
       </div>
+      {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }
