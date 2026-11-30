@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { useAddAsset, useAssets, useRemoveAsset } from "@/hooks/useAssets";
 import { useAdmin } from "@/hooks/useAdmin";
+import { usePageShell } from "@/components/shell-context";
 import { REFERENCE_DATE } from "@/helpers/data";
 import { formatDate } from "@/helpers/format";
 import type { Asset, AssetType, Condition } from "@/models/types";
@@ -46,39 +47,49 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
     };
     addAsset.mutate(asset, { onSuccess: onClose });
   };
-  const field = "h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+  const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+  const label = "block text-sm space-y-1.5";
+  const hint = "text-[11px] text-muted-foreground";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" onClick={onClose}>
-      <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-2xl rounded-xl border border-border bg-card p-6 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
-          <div><h2 className="font-heading text-xl font-semibold">Add asset</h2><p className="text-xs text-muted-foreground">Add a new substation equipment record to the inventory.</p></div>
+      <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-3xl rounded-xl border border-border bg-card p-6 shadow-2xl max-h-[90vh] overflow-auto">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <div><h2 className="font-heading text-xl font-semibold">Add asset</h2><p className="text-xs text-muted-foreground">Create a new substation equipment record. Fields marked * are required.</p></div>
           <button type="button" onClick={onClose} className="rounded-md p-2 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input className={field} placeholder="Asset name *" value={f.name} onChange={(e) => set("name", e.target.value)} required />
-          <input className={field} placeholder="Asset ID *" value={f.id} onChange={(e) => set("id", e.target.value)} required />
-          <input className={field} placeholder="Substation *" value={f.substation} onChange={(e) => set("substation", e.target.value)} required />
-          <select className={field} value={f.assetType} onChange={(e) => set("assetType", e.target.value)}>
-            {["Transformer", "Circuit Breaker", "Disconnect Switch", "Protective Relay", "Capacitor Bank"].map((t) => <option key={t}>{t}</option>)}
-          </select>
-          <input className={field} placeholder="Manufacturer" value={f.manufacturer} onChange={(e) => set("manufacturer", e.target.value)} />
-          <input className={field} placeholder="Model" value={f.model} onChange={(e) => set("model", e.target.value)} />
-          <input className={field} type="date" value={f.installDate} onChange={(e) => set("installDate", e.target.value)} />
-          <input className={field} type="number" placeholder="Expected life (years)" value={f.expectedLifeYears} onChange={(e) => set("expectedLifeYears", Number(e.target.value))} />
-          <select className={field} value={f.condition} onChange={(e) => set("condition", e.target.value)}>
-            {["Good", "Fair", "Poor", "Critical"].map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input className={field} type="number" min={0} max={100} placeholder="Condition score (0-100)" value={f.conditionScore} onChange={(e) => set("conditionScore", Number(e.target.value))} />
-          <select className={field} value={f.criticality} onChange={(e) => set("criticality", Number(e.target.value))}>
-            {[1,2,3,4,5].map((c) => <option key={c} value={c}>Criticality {c}</option>)}
-          </select>
-          <input className={field} type="number" placeholder="Lead time (months)" value={f.leadTimeMonths} onChange={(e) => set("leadTimeMonths", Number(e.target.value))} />
-          <input className={field} type="number" placeholder="Replacement cost USD" value={f.replacementCostUsd} onChange={(e) => set("replacementCostUsd", Number(e.target.value))} />
-          <input className={field} placeholder="Notes" value={f.notes} onChange={(e) => set("notes", e.target.value)} />
+
+        <div className="space-y-5">
+          <section>
+            <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Identity</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={label}><span>Asset name *</span><input className={field} placeholder="e.g. Transformer T-101" value={f.name} onChange={(e) => set("name", e.target.value)} required /></label>
+              <label className={label}><span>Asset ID *</span><input className={field} placeholder="e.g. AST-001" value={f.id} onChange={(e) => set("id", e.target.value)} required /><span className={hint}>Unique identifier used in reports and work orders.</span></label>
+              <label className={label}><span>Substation *</span><input className={field} placeholder="e.g. North Substation" value={f.substation} onChange={(e) => set("substation", e.target.value)} required /></label>
+              <label className={label}><span>Asset type</span><select className={field} value={f.assetType} onChange={(e) => set("assetType", e.target.value)}>{["Transformer", "Circuit Breaker", "Disconnect Switch", "Protective Relay", "Capacitor Bank"].map((t) => <option key={t}>{t}</option>)}</select></label>
+              <label className={label}><span>Manufacturer</span><input className={field} placeholder="e.g. ABB" value={f.manufacturer} onChange={(e) => set("manufacturer", e.target.value)} /></label>
+              <label className={label}><span>Model</span><input className={field} placeholder="e.g. ONAN 50MVA" value={f.model} onChange={(e) => set("model", e.target.value)} /></label>
+              <label className={label}><span>Serial number</span><input className={field} placeholder="Manufacturer serial number" value={f.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} /></label>
+              <label className={label}><span>Install date</span><input className={field} type="date" value={f.installDate} onChange={(e) => set("installDate", e.target.value)} /></label>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Condition & planning</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={label}><span>Condition</span><select className={field} value={f.condition} onChange={(e) => set("condition", e.target.value)}>{["Good", "Fair", "Poor", "Critical"].map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label className={label}><span>Condition score (0-100)</span><input className={field} type="number" min={0} max={100} value={f.conditionScore} onChange={(e) => set("conditionScore", Number(e.target.value))} /><span className={hint}>100 = best condition, 0 = worst.</span></label>
+              <label className={label}><span>Criticality</span><select className={field} value={f.criticality} onChange={(e) => set("criticality", Number(e.target.value))}>{[1,2,3,4,5].map((c) => <option key={c} value={c}>{c} - {["Lowest","Low","Medium","High","Highest"][c-1]}</option>)}</select></label>
+              <label className={label}><span>Expected life (years)</span><input className={field} type="number" min={1} value={f.expectedLifeYears} onChange={(e) => set("expectedLifeYears", Number(e.target.value))} /></label>
+              <label className={label}><span>Lead time (months)</span><input className={field} type="number" min={0} value={f.leadTimeMonths} onChange={(e) => set("leadTimeMonths", Number(e.target.value))} /><span className={hint}>Typical procurement/delivery time.</span></label>
+              <label className={label}><span>Replacement cost (USD)</span><input className={field} type="number" min={0} value={f.replacementCostUsd} onChange={(e) => set("replacementCostUsd", Number(e.target.value))} /><span className={hint}>Estimated full replacement cost in USD.</span></label>
+              <label className={`${label} sm:col-span-2`}><span>Notes</span><input className={field} placeholder="Any context, known issues, or planning notes" value={f.notes} onChange={(e) => set("notes", e.target.value)} /></label>
+            </div>
+          </section>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-9 rounded-md border px-4 text-sm font-medium hover:bg-muted">Cancel</button>
-          <button type="submit" disabled={addAsset.isPending} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addAsset.isPending ? "Adding..." : "Add asset"}</button>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="h-10 rounded-md border px-4 text-sm font-medium hover:bg-muted">Cancel</button>
+          <button type="submit" disabled={addAsset.isPending} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addAsset.isPending ? "Adding..." : "Add asset"}</button>
         </div>
       </motion.form>
     </div>
@@ -90,6 +101,13 @@ function downloadCsv(filename: string, rows: string[][]) {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+}
+
+function scoreTone(score: number) {
+  if (score < 35) return "text-red-700 bg-red-50 border-red-100";
+  if (score < 55) return "text-amber-700 bg-amber-50 border-amber-100";
+  if (score < 80) return "text-blue-700 bg-blue-50 border-blue-100";
+  return "text-emerald-700 bg-emerald-50 border-emerald-100";
 }
 
 export default function AssetsPage() {
@@ -115,6 +133,15 @@ export default function AssetsPage() {
       return `${a.id} ${a.name} ${a.assetType} ${a.substation} ${a.manufacturer} ${a.model}`.toLowerCase().includes(query);
     });
   }, [assets, q, substation, condition]);
+
+  const actions = useMemo(() => (
+    <div className="flex items-center gap-2">
+      <button onClick={() => fileRef.current?.click()} className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"><Upload className="h-4 w-4" /><span className="hidden sm:inline">Import CSV</span></button>
+      <button onClick={() => downloadCsv("asset-inventory.csv", [["ID","Name","Substation","Type","Condition","Condition Score","Age Years","Lead Time Months","Last Inspection","Replacement Cost USD"], ...filtered.map((a)=>{ const age=Math.max(0,Math.round((REFERENCE_DATE.getTime()-new Date(a.installDate).getTime())/(365.25*24*3600*1000))); return [a.id,a.name,a.substation,a.assetType,a.condition,String(a.conditionScore),String(age),String(a.leadTimeMonths),a.lastInspectionDate,String(a.replacementCostUsd)]; })])} className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span></button>
+      <button onClick={() => setShowAdd(true)} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-[#1E40AF]"><Plus className="h-4 w-4" /><span className="hidden sm:inline">Add asset</span></button>
+    </div>
+  ), [filtered]);
+  usePageShell("Inventory", actions);
 
   const duplicateAsset = (a: Asset) => {
     if (!requireAdmin()) return;
@@ -144,20 +171,9 @@ export default function AssetsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Inventory</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Substation assets</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Browse, inspect, add, or remove equipment. Open any asset for 3D inspection and maintenance history.</p>
-        </div>
-        <div className="flex gap-2">
-          <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={(e) => importCsv(e.target.files?.[0])} />
-          <button onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"><Upload className="h-4 w-4" />Import CSV</button>
-          <button onClick={() => downloadCsv("asset-inventory.csv", [["ID","Name","Substation","Type","Condition","Condition Score","Age Years","Lead Time Months","Last Inspection","Replacement Cost USD"], ...filtered.map((a)=>{ const age=Math.max(0,Math.round((REFERENCE_DATE.getTime()-new Date(a.installDate).getTime())/(365.25*24*3600*1000))); return [a.id,a.name,a.substation,a.assetType,a.condition,String(a.conditionScore),String(age),String(a.leadTimeMonths),a.lastInspectionDate,String(a.replacementCostUsd)]; })])} className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"><Download className="h-4 w-4" />Export CSV</button>
-          <button onClick={() => setShowAdd(true)} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"><Plus className="h-4 w-4" /> Add asset</button>
-        </div>
-      </div>
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={(e) => importCsv(e.target.files?.[0])} />
+      <p className="mb-4 text-sm text-muted-foreground">Browse, inspect, add, or remove equipment. Open any asset for 3D inspection and maintenance history.</p>
 
       <Card className="border-border/70">
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -171,33 +187,33 @@ export default function AssetsPage() {
           <div className="grid gap-3 md:grid-cols-[1fr_220px_180px]">
             <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, ID, type, manufacturer…" className="pl-9" /></div>
             <Select value={substation} onValueChange={(v) => setSubstation(v ?? "all")}>
-              <SelectTrigger><SelectValue placeholder="Substation" /></SelectTrigger>
-              <SelectContent>{substations.map((s) => <SelectItem key={s} value={s}>{s === "all" ? "All substations" : s}</SelectItem>)}</SelectContent>
+              <SelectTrigger><SelectValue placeholder="All Substations" /></SelectTrigger>
+              <SelectContent>{substations.map((s) => <SelectItem key={s} value={s}>{s === "all" ? "All Substations" : s}</SelectItem>)}</SelectContent>
             </Select>
             <Select value={condition} onValueChange={(v) => setCondition(v ?? "all")}>
-              <SelectTrigger><SelectValue placeholder="Condition" /></SelectTrigger>
-              <SelectContent>{["all","Good","Fair","Poor","Critical"].map((c) => <SelectItem key={c} value={c}>{c === "all" ? "All conditions" : c}</SelectItem>)}</SelectContent>
+              <SelectTrigger><SelectValue placeholder="All Conditions" /></SelectTrigger>
+              <SelectContent>{["all","Good","Fair","Poor","Critical"].map((c) => <SelectItem key={c} value={c}>{c === "all" ? "All Conditions" : c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
 
           <AnimatePresence mode="popLayout">
             {view === "grid" ? (
-              <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filtered.map((a) => {
                   const age = Math.max(0, Math.round((REFERENCE_DATE.getTime() - new Date(a.installDate).getTime()) / (365.25 * 24 * 3600 * 1000)));
                   return (
                     <motion.div key={a.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="group rounded-lg border border-border/70 bg-card p-4 transition-shadow hover:shadow-md">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <Link href={`/assets/${a.id}`} className="font-heading text-lg font-semibold hover:text-primary hover:underline">{a.name}</Link>
+                          <Link href={`/assets/detail?id=${a.id}`} className="font-heading text-lg font-semibold hover:text-primary hover:underline">{a.name}</Link>
                           <div className="text-xs text-muted-foreground">{a.substation} · {a.assetType}</div>
                         </div>
                         <ConditionBadge condition={a.condition} />
                       </div>
                       <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-md bg-muted/40 p-2"><div className="text-muted-foreground">Age</div><div className="font-mono font-medium">{age} yr</div></div>
-                        <div className="rounded-md bg-muted/40 p-2"><div className="text-muted-foreground">Score</div><div className="font-mono font-medium">{a.conditionScore}/100</div></div>
-                        <div className="rounded-md bg-muted/40 p-2"><div className="text-muted-foreground">Lead</div><div className="font-mono font-medium">{a.leadTimeMonths} mo</div></div>
+                        <div className="rounded-md border border-slate-200 bg-slate-50 p-2"><div className="text-muted-foreground">Age</div><div className="font-mono tabular-nums font-medium text-slate-800">{age} yr</div></div>
+                        <div className={`rounded-md border p-2 ${scoreTone(a.conditionScore)}`}><div className="opacity-80">Score</div><div className="font-mono tabular-nums font-semibold">{a.conditionScore}/100</div></div>
+                        <div className="rounded-md border border-slate-200 bg-slate-50 p-2"><div className="text-muted-foreground">Lead</div><div className="font-mono tabular-nums font-medium text-slate-800">{a.leadTimeMonths} mo</div></div>
                       </div>
                       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                         <span>Last inspection {formatDate(a.lastInspectionDate)}</span>
@@ -210,17 +226,21 @@ export default function AssetsPage() {
             ) : (
               <motion.div key="table" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="overflow-x-auto">
                 <Table>
-                  <TableHeader><TableRow><TableHead>Asset</TableHead><TableHead>Substation</TableHead><TableHead>Type</TableHead><TableHead>Age</TableHead><TableHead>Condition</TableHead><TableHead>Last inspection</TableHead><TableHead className="text-right">Lead time</TableHead><TableHead></TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow className="bg-slate-50/80"><TableHead>Asset</TableHead><TableHead>Substation</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Age</TableHead><TableHead>Condition</TableHead><TableHead className="text-right">Score</TableHead><TableHead>Last inspection</TableHead><TableHead className="text-right">Lead time</TableHead><TableHead></TableHead></TableRow></TableHeader>
                   <TableBody>
                     {filtered.map((a) => {
                       const age = Math.max(0, Math.round((REFERENCE_DATE.getTime() - new Date(a.installDate).getTime()) / (365.25 * 24 * 3600 * 1000)));
                       return (
-                        <TableRow key={a.id}>
-                          <TableCell><Link href={`/assets/${a.id}`} className="font-medium hover:text-primary hover:underline">{a.name}</Link><div className="text-xs text-muted-foreground font-mono">{a.id}</div></TableCell>
-                          <TableCell>{a.substation}</TableCell><TableCell>{a.assetType}</TableCell><TableCell className="font-mono">{age} yr</TableCell>
-                          <TableCell><ConditionBadge condition={a.condition} /></TableCell><TableCell>{formatDate(a.lastInspectionDate)}</TableCell>
-                          <TableCell className="text-right font-mono">{a.leadTimeMonths} mo</TableCell>
-                          <TableCell className="text-right"><div className="flex justify-end gap-1"><button onClick={() => duplicateAsset(a)} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-4 w-4" /></button><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="rounded p-1.5 text-muted-foreground hover:bg-critical/10 hover:text-critical disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></div></TableCell>
+                        <TableRow key={a.id} className="hover:bg-slate-50/70">
+                          <TableCell><Link href={`/assets/detail?id=${a.id}`} className="font-medium text-slate-900 hover:text-primary hover:underline">{a.name}</Link><div className="text-xs text-muted-foreground font-mono tabular-nums">{a.id}</div></TableCell>
+                          <TableCell className="text-slate-700">{a.substation}</TableCell>
+                          <TableCell className="text-slate-700">{a.assetType}</TableCell>
+                          <TableCell className="text-right font-mono tabular-nums text-slate-700">{age} yr</TableCell>
+                          <TableCell><ConditionBadge condition={a.condition} /></TableCell>
+                          <TableCell className="text-right"><span className={`inline-flex rounded-md border px-2 py-0.5 font-mono tabular-nums text-xs font-medium ${scoreTone(a.conditionScore)}`}>{a.conditionScore}/100</span></TableCell>
+                          <TableCell className="font-mono tabular-nums text-slate-600">{formatDate(a.lastInspectionDate)}</TableCell>
+                          <TableCell className="text-right font-mono tabular-nums text-slate-700">{a.leadTimeMonths} mo</TableCell>
+                          <TableCell className="text-right"><div className="flex justify-end gap-1"><button onClick={() => duplicateAsset(a)} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Copy className="h-4 w-4" /></button><button onClick={() => { if (requireAdmin()) removeAsset.mutate(a.id); }} disabled={removeAsset.isPending} className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button></div></TableCell>
                         </TableRow>
                       );
                     })}

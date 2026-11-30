@@ -51,6 +51,15 @@ export interface WorkOrder {
   createdAt: string;
 }
 
+export interface WorkOrderHistoryEntry {
+  id: string;
+  workOrderId: string;
+  userId: string | null;
+  action: string;
+  changes: Record<string, unknown>;
+  createdAt: string;
+}
+
 export interface Asset {
   id: string;
   name: string;
@@ -103,5 +112,15 @@ export interface Profile {
   role: string;
   avatarUrl: string;
   accessRole: AccessRole;
+  createdAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  userId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  details: Record<string, unknown>;
   createdAt: string;
 }
