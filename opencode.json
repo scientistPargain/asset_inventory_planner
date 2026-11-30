@@ -5,6 +5,10 @@
       "supabase": {
         "type": "remote",
         "url": "https://mcp.supabase.com/mcp?project_ref=dmbevqflnkekenucqejr&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"
+      },
+      "vercel": {
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
       }
     }
   }
