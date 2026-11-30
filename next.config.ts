@@ -1,14 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
-  async redirects() {
-    return [
-      { source: "/team", destination: "/admin", permanent: false },
-      { source: "/profile", destination: "/", permanent: false },
-    ];
-  },
+  output: "export",
+  basePath: "/asset_inventory_planner",
+  assetPrefix: "/asset_inventory_planner/",
+  trailingSlash: true,
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {
