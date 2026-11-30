@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/team", destination: "/admin", permanent: false },
       { source: "/profile", destination: "/", permanent: false },
+      { source: "/verify-email", destination: "/signup", permanent: false },
     ];
   },
   turbopack: {
