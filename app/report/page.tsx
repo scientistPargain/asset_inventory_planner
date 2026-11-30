@@ -14,7 +14,7 @@ export default function ReportPage() {
   const actions = useMemo(() => <button onClick={() => window.print()} className="inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-[#1E40AF]">Print / Save PDF</button>, []);
   usePageShell("Report", actions);
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5 print:px-0 print:py-0">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 print:px-0 print:py-0">
       <p className="mb-5 text-sm text-muted-foreground print:hidden">Printable summary for procurement and maintenance planning.</p>
       <div className="hidden print:block mb-6"><h1 className="text-2xl font-semibold">Asset Planning Report</h1><p className="text-sm">Reference date: {formatDate(REFERENCE_DATE.toISOString())}</p></div>
 

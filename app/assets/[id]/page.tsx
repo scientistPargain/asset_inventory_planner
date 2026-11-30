@@ -101,9 +101,9 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [addingMaint, setAddingMaint] = useState(false);
   const [editingMaint, setEditingMaint] = useState<string | null>(null);
 
-  if (isLoading) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
+  if (isLoading) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>;
   if (!asset || !planItem) {
-    return <main className="w-full max-w-[1680px] mx-auto px-6 py-5"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
+    return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5"><p className="text-muted-foreground">Asset not found.</p><Link href="/assets" className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to inventory</Link></main>;
   }
 
   const saveMarker = () => {
@@ -113,7 +113,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
   };
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/assets" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to inventory</Link>
@@ -124,7 +124,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{asset.assetType} · {asset.substation} · <span className="font-mono tabular-nums">{asset.id}</span></p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4 min-w-48 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono tabular-nums text-3xl font-semibold text-slate-950">{planItem.priorityScore}</div><Progress value={planItem.priorityScore} className="mt-3 h-2" /></div>
+        <div className="w-full sm:w-auto sm:min-w-48 rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono tabular-nums text-3xl font-semibold text-slate-950">{planItem.priorityScore}</div><Progress value={planItem.priorityScore} className="mt-3 h-2" /></div>
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
@@ -229,7 +229,7 @@ function AssetDetailContent({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function AssetDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
+  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><Skeleton className="h-5 w-32" /><Skeleton className="h-10 w-96 max-w-full" /><div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]"><Skeleton className="h-[560px]" /><Skeleton className="h-[560px]" /></div></main>}><AssetDetailContent params={params} /></Suspense>;
 }
 
 

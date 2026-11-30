@@ -30,7 +30,7 @@ export default function ProfilePage() {
 
   usePageShell("Profile");
 
-  if (authLoading || isLoading) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><div className="grid gap-6 lg:grid-cols-[280px_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div></main>;
+  if (authLoading || isLoading) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><div className="grid gap-6 lg:grid-cols-[280px_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div></main>;
   if (!user) return null;
 
   const save = async (e: React.FormEvent) => {
@@ -44,7 +44,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <p className="mb-5 text-sm text-muted-foreground">Keep your details current so work orders, assignments, and reports show the right person.</p>
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">

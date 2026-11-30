@@ -83,7 +83,7 @@ export default function PlanPage() {
   usePageShell("Plan", actions);
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <p className="mb-4 text-sm text-muted-foreground">Ranked by transparent scoring. Adjust weights to see how priorities change. As-of date: <span className="font-mono tabular-nums">{formatDate(REFERENCE_DATE.toISOString())}</span>.</p>
 
       <Card className="mb-6">
@@ -94,7 +94,7 @@ export default function PlanPage() {
             {presets.map((p) => <button key={p.name} onClick={() => setWeights(p.weights)} className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">{p.name}</button>)}
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-5">
+        <CardContent className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
           {([["condition","Condition"],["age","Age / life used"],["maintenance","Maintenance recency"],["criticality","Criticality"],["leadTime","Lead time"]] as [keyof ScoringWeights,string][]).map(([k,label]) => (
             <div key={k} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
               <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
@@ -131,7 +131,7 @@ export default function PlanPage() {
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">{segs.map((s) => <span key={s.key} className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm" style={{ backgroundColor: s.color }} />{s.key}</span>)}</div>
                   </div>
                 </div>
-                <div className="min-w-52 rounded-lg border border-slate-200 bg-slate-50/70 p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono tabular-nums text-3xl font-semibold text-slate-950">{item.priorityScore}</div><Progress value={item.priorityScore} className="mt-3 h-2" /><button onClick={() => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return; } addWorkOrder.mutate({ id: `WO-${Date.now()}`, assetId: item.asset.id, title: `${item.action}: ${item.asset.name}`, action: item.action, status: "Open", dueDate: item.suggestedByDate, assignee: "", notes: item.reasons[0] ?? "", createdAt: new Date().toISOString() }, { onSuccess: () => toast.success("Work order created"), onError: (e) => toast.error(e.message) }); }} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"><Wrench className="h-3.5 w-3.5" />Create work order</button></div>
+                <div className="w-full sm:w-auto sm:min-w-52 rounded-lg border border-slate-200 bg-slate-50/70 p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">Priority score</div><div className="mt-1 font-mono tabular-nums text-3xl font-semibold text-slate-950">{item.priorityScore}</div><Progress value={item.priorityScore} className="mt-3 h-2" /><button onClick={() => { if (!isAdmin) { toast.error("You must be an admin to perform this action."); return; } addWorkOrder.mutate({ id: `WO-${Date.now()}`, assetId: item.asset.id, title: `${item.action}: ${item.asset.name}`, action: item.action, status: "Open", dueDate: item.suggestedByDate, assignee: "", notes: item.reasons[0] ?? "", createdAt: new Date().toISOString() }, { onSuccess: () => toast.success("Work order created"), onError: (e) => toast.error(e.message) }); }} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"><Wrench className="h-3.5 w-3.5" />Create work order</button></div>
               </div>
               <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/50">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs font-medium uppercase tracking-wider text-slate-600 [&::-webkit-details-marker]:hidden">Show detailed audit breakdown <ChevronDown className="h-4 w-4" /></summary>

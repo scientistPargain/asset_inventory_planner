@@ -33,7 +33,7 @@ export default function DashboardPage() {
   usePageShell("Dashboard", actions);
 
   if (isLoading || !plan) {
-    return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 space-y-6"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({length:4}).map((_,i)=><Skeleton key={i} className="h-28 w-full" />)}</div><div className="grid gap-6 lg:grid-cols-5"><Skeleton className="h-80 lg:col-span-3" /><Skeleton className="h-80 lg:col-span-2" /></div></main>;
+    return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({length:4}).map((_,i)=><Skeleton key={i} className="h-28 w-full" />)}</div><div className="grid gap-6 lg:grid-cols-5"><Skeleton className="h-80 lg:col-span-3" /><Skeleton className="h-80 lg:col-span-2" /></div></main>;
   }
 
   const totalAssets = plan.length || 1;
@@ -64,7 +64,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <motion.p {...fadeUp} transition={{ duration: 0.35 }} className="mb-5 text-sm text-muted-foreground">
         Prioritized using condition, age, maintenance recency, criticality, and procurement lead time. As-of date: <span className="font-mono tabular-nums">{formatDate(REFERENCE_DATE.toISOString())}</span>.
       </motion.p>

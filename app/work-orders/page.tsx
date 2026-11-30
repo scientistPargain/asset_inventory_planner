@@ -113,7 +113,7 @@ export default function WorkOrdersPage() {
   ), [filteredOrders, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   usePageShell("Work Orders", actions);
 
-  return <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+  return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
     <p className="mb-4 text-sm text-muted-foreground">Schedule maintenance/replacement actions, assign owners, track status, and review change history.</p>
 
     <Card className="border-l-4 border-l-blue-600">

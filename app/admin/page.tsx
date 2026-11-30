@@ -23,8 +23,8 @@ export default function AdminPage() {
 
   usePageShell("Admin");
 
-  if (loading) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5"><Skeleton className="h-40 w-full" /></main>;
-  if (!isAdmin) return <main className="w-full max-w-[1680px] mx-auto px-6 py-5 text-sm text-muted-foreground">You must be an admin to view this page.</main>;
+  if (loading) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5"><Skeleton className="h-40 w-full" /></main>;
+  if (!isAdmin) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 text-sm text-muted-foreground">You must be an admin to view this page.</main>;
 
   const totalUsers = profiles?.length ?? 0;
   const admins = (profiles ?? []).filter((p) => p.accessRole === "admin").length;
@@ -40,7 +40,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <p className="mb-5 text-sm text-muted-foreground">Manage team access, review activity, and monitor system health.</p>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

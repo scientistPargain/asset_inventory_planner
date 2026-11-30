@@ -171,7 +171,7 @@ export default function AssetsPage() {
   };
 
   return (
-    <main className="w-full max-w-[1680px] mx-auto px-6 py-5">
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={(e) => importCsv(e.target.files?.[0])} />
       <p className="mb-4 text-sm text-muted-foreground">Browse, inspect, add, or remove equipment. Open any asset for 3D inspection and maintenance history.</p>
 
