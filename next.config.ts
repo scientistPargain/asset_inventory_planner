@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { source: "/profile", destination: "/", permanent: false },
       { source: "/signup", destination: "/login", permanent: false },
       { source: "/verify-email", destination: "/login", permanent: false },
+      { source: "/report", destination: "/plan?report=1", permanent: false },
     ];
   },
   turbopack: {
