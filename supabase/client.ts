@@ -4,11 +4,8 @@ let client: SupabaseClient | null = null;
 
 function getClient(): SupabaseClient {
   if (client) return client;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
-  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://dmbevqflnkekenucqejr.supabase.co";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_iIxawsjTF3QMioQgWOGFQQ_maSzzYaw";
   client = createClient(url, key);
   return client;
 }
