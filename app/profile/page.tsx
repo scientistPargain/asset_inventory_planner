@@ -53,7 +53,8 @@ export default function ProfilePage() {
           <div className="mt-6 space-y-3 border-t border-border/60 pt-5 text-sm">
             <div><div className="text-muted-foreground">Email</div><div className="font-medium break-all">{user.email}</div></div>
             <div><div className="text-muted-foreground">Organization</div><div className="font-medium">{form.organization || "Add your organization"}</div></div>
-            <div><div className="text-muted-foreground">Role</div><div className="font-medium">{form.role || "Add your role"}</div></div>
+            <div><div className="text-muted-foreground">Job title</div><div className="font-medium">{form.role || "Add your job title"}</div></div>
+            <div><div className="text-muted-foreground">Access role</div><div className="font-medium capitalize">{profile?.accessRole ?? "member"}</div></div>
           </div>
         </section>
         <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
@@ -65,7 +66,7 @@ export default function ProfilePage() {
               <label className="block space-y-1.5 text-sm"><span className="text-muted-foreground">Phone</span><input className={input} placeholder="Phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} /></label>
               <label className="block space-y-1.5 text-sm"><span className="text-muted-foreground">Organization</span><input className={input} placeholder="Organization" value={form.organization} onChange={(e) => set("organization", e.target.value)} /></label>
             </div>
-            <label className="block space-y-1.5 text-sm"><span className="text-muted-foreground">Role / title</span><input className={input} placeholder="Role / title" value={form.role} onChange={(e) => set("role", e.target.value)} /></label>
+            <label className="block space-y-1.5 text-sm"><span className="text-muted-foreground">Job title</span><input className={input} placeholder="Job title" value={form.role} onChange={(e) => set("role", e.target.value)} /></label>
             <div className="flex justify-end pt-2"><button disabled={upsert.isPending} type="submit" className="h-10 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground disabled:opacity-50">{upsert.isPending ? "Saving..." : "Save changes"}</button></div>
           </form>
         </section>

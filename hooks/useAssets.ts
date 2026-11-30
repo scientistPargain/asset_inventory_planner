@@ -9,8 +9,8 @@ const keys = {
   one: (id: string) => ["assets", id] as const,
 };
 
-export function useAssets() {
-  return useQuery({ queryKey: keys.all, queryFn: () => assetsClient.fetchAssets() });
+export function useAssets(enabled = true) {
+  return useQuery({ queryKey: keys.all, queryFn: () => assetsClient.fetchAssets(), enabled });
 }
 
 export function useAsset(id: string) {

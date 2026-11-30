@@ -46,39 +46,49 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
     };
     addAsset.mutate(asset, { onSuccess: onClose });
   };
-  const field = "h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+  const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+  const label = "block text-sm space-y-1.5";
+  const hint = "text-[11px] text-muted-foreground";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" onClick={onClose}>
-      <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-2xl rounded-xl border border-border bg-card p-6 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
-          <div><h2 className="font-heading text-xl font-semibold">Add asset</h2><p className="text-xs text-muted-foreground">Add a new substation equipment record to the inventory.</p></div>
+      <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-3xl rounded-xl border border-border bg-card p-6 shadow-2xl max-h-[90vh] overflow-auto">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <div><h2 className="font-heading text-xl font-semibold">Add asset</h2><p className="text-xs text-muted-foreground">Create a new substation equipment record. Fields marked * are required.</p></div>
           <button type="button" onClick={onClose} className="rounded-md p-2 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input className={field} placeholder="Asset name *" value={f.name} onChange={(e) => set("name", e.target.value)} required />
-          <input className={field} placeholder="Asset ID *" value={f.id} onChange={(e) => set("id", e.target.value)} required />
-          <input className={field} placeholder="Substation *" value={f.substation} onChange={(e) => set("substation", e.target.value)} required />
-          <select className={field} value={f.assetType} onChange={(e) => set("assetType", e.target.value)}>
-            {["Transformer", "Circuit Breaker", "Disconnect Switch", "Protective Relay", "Capacitor Bank"].map((t) => <option key={t}>{t}</option>)}
-          </select>
-          <input className={field} placeholder="Manufacturer" value={f.manufacturer} onChange={(e) => set("manufacturer", e.target.value)} />
-          <input className={field} placeholder="Model" value={f.model} onChange={(e) => set("model", e.target.value)} />
-          <input className={field} type="date" value={f.installDate} onChange={(e) => set("installDate", e.target.value)} />
-          <input className={field} type="number" placeholder="Expected life (years)" value={f.expectedLifeYears} onChange={(e) => set("expectedLifeYears", Number(e.target.value))} />
-          <select className={field} value={f.condition} onChange={(e) => set("condition", e.target.value)}>
-            {["Good", "Fair", "Poor", "Critical"].map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input className={field} type="number" min={0} max={100} placeholder="Condition score (0-100)" value={f.conditionScore} onChange={(e) => set("conditionScore", Number(e.target.value))} />
-          <select className={field} value={f.criticality} onChange={(e) => set("criticality", Number(e.target.value))}>
-            {[1,2,3,4,5].map((c) => <option key={c} value={c}>Criticality {c}</option>)}
-          </select>
-          <input className={field} type="number" placeholder="Lead time (months)" value={f.leadTimeMonths} onChange={(e) => set("leadTimeMonths", Number(e.target.value))} />
-          <input className={field} type="number" placeholder="Replacement cost USD" value={f.replacementCostUsd} onChange={(e) => set("replacementCostUsd", Number(e.target.value))} />
-          <input className={field} placeholder="Notes" value={f.notes} onChange={(e) => set("notes", e.target.value)} />
+
+        <div className="space-y-5">
+          <section>
+            <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Identity</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={label}><span>Asset name *</span><input className={field} placeholder="e.g. Transformer T-101" value={f.name} onChange={(e) => set("name", e.target.value)} required /></label>
+              <label className={label}><span>Asset ID *</span><input className={field} placeholder="e.g. AST-001" value={f.id} onChange={(e) => set("id", e.target.value)} required /><span className={hint}>Unique identifier used in reports and work orders.</span></label>
+              <label className={label}><span>Substation *</span><input className={field} placeholder="e.g. North Substation" value={f.substation} onChange={(e) => set("substation", e.target.value)} required /></label>
+              <label className={label}><span>Asset type</span><select className={field} value={f.assetType} onChange={(e) => set("assetType", e.target.value)}>{["Transformer", "Circuit Breaker", "Disconnect Switch", "Protective Relay", "Capacitor Bank"].map((t) => <option key={t}>{t}</option>)}</select></label>
+              <label className={label}><span>Manufacturer</span><input className={field} placeholder="e.g. ABB" value={f.manufacturer} onChange={(e) => set("manufacturer", e.target.value)} /></label>
+              <label className={label}><span>Model</span><input className={field} placeholder="e.g. ONAN 50MVA" value={f.model} onChange={(e) => set("model", e.target.value)} /></label>
+              <label className={label}><span>Serial number</span><input className={field} placeholder="Manufacturer serial number" value={f.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} /></label>
+              <label className={label}><span>Install date</span><input className={field} type="date" value={f.installDate} onChange={(e) => set("installDate", e.target.value)} /></label>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Condition & planning</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={label}><span>Condition</span><select className={field} value={f.condition} onChange={(e) => set("condition", e.target.value)}>{["Good", "Fair", "Poor", "Critical"].map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label className={label}><span>Condition score (0-100)</span><input className={field} type="number" min={0} max={100} value={f.conditionScore} onChange={(e) => set("conditionScore", Number(e.target.value))} /><span className={hint}>100 = best condition, 0 = worst.</span></label>
+              <label className={label}><span>Criticality</span><select className={field} value={f.criticality} onChange={(e) => set("criticality", Number(e.target.value))}>{[1,2,3,4,5].map((c) => <option key={c} value={c}>{c} - {["Lowest","Low","Medium","High","Highest"][c-1]}</option>)}</select></label>
+              <label className={label}><span>Expected life (years)</span><input className={field} type="number" min={1} value={f.expectedLifeYears} onChange={(e) => set("expectedLifeYears", Number(e.target.value))} /></label>
+              <label className={label}><span>Lead time (months)</span><input className={field} type="number" min={0} value={f.leadTimeMonths} onChange={(e) => set("leadTimeMonths", Number(e.target.value))} /><span className={hint}>Typical procurement/delivery time.</span></label>
+              <label className={label}><span>Replacement cost (USD)</span><input className={field} type="number" min={0} value={f.replacementCostUsd} onChange={(e) => set("replacementCostUsd", Number(e.target.value))} /><span className={hint}>Estimated full replacement cost in USD.</span></label>
+              <label className={`${label} sm:col-span-2`}><span>Notes</span><input className={field} placeholder="Any context, known issues, or planning notes" value={f.notes} onChange={(e) => set("notes", e.target.value)} /></label>
+            </div>
+          </section>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-9 rounded-md border px-4 text-sm font-medium hover:bg-muted">Cancel</button>
-          <button type="submit" disabled={addAsset.isPending} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addAsset.isPending ? "Adding..." : "Add asset"}</button>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="h-10 rounded-md border px-4 text-sm font-medium hover:bg-muted">Cancel</button>
+          <button type="submit" disabled={addAsset.isPending} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">{addAsset.isPending ? "Adding..." : "Add asset"}</button>
         </div>
       </motion.form>
     </div>

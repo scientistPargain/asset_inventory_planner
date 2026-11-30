@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Pencil, Users, Warehouse } from "lucide-react";
+import { ClipboardList, FileText, LayoutDashboard, ListOrdered, LogIn, LogOut, Pencil, Shield, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/helpers/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,10 +32,10 @@ export function Nav() {
 
   const name = profile?.fullName || (user?.user_metadata?.full_name as string | undefined) || "Account";
   const avatar = profile?.avatarUrl;
-  const links = profile?.accessRole === "admin" ? [...baseLinks, { href: "/team", label: "Team", icon: Users }] : baseLinks;
+  const links = profile?.accessRole === "admin" ? [...baseLinks, { href: "/admin", label: "Admin", icon: Shield }] : baseLinks;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/80 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground font-heading text-sm font-semibold">AI</div>
@@ -60,7 +60,8 @@ export function Nav() {
                     <div className="min-w-0"><div className="truncate font-medium text-foreground">{name}</div><div className="truncate text-xs text-muted-foreground">{user.email}</div></div>
                   </div>
                   <div className="mt-4 space-y-2 text-sm">
-                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Role</span><span className="truncate text-foreground">{profile?.role || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Title</span><span className="truncate text-foreground">{profile?.role || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Access</span><span className="truncate text-foreground capitalize">{profile?.accessRole || "member"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Organization</span><span className="truncate text-foreground">{profile?.organization || "—"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Phone</span><span className="truncate text-foreground">{profile?.phone || "—"}</span></div>
                   </div>
