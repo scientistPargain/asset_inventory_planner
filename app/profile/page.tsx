@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpsertProfile } from "@/hooks/useProfile";
 import { ImageUpload } from "@/components/image-upload";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePageShell } from "@/components/shell-context";
 
 const input = "h-10 rounded-md border border-input bg-background px-3 text-sm w-full";
 
@@ -27,7 +28,9 @@ export default function ProfilePage() {
     else if (user) setForm((p) => ({ ...p, fullName: (user.user_metadata?.full_name as string | undefined) ?? p.fullName }));
   }, [profile, user]);
 
-  if (authLoading || isLoading) return <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14 space-y-6"><Skeleton className="h-5 w-24" /><Skeleton className="h-10 w-64" /><div className="grid gap-6 lg:grid-cols-[280px_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div></main>;
+  usePageShell("Profile");
+
+  if (authLoading || isLoading) return <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6"><div className="grid gap-6 lg:grid-cols-[280px_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div></main>;
   if (!user) return null;
 
   const save = async (e: React.FormEvent) => {
@@ -41,12 +44,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Account</p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Your profile</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">Keep your details current so work orders, assignments, and reports show the right person.</p>
-      </div>
+    <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <p className="mb-5 text-sm text-muted-foreground">Keep your details current so work orders, assignments, and reports show the right person.</p>
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
           <ImageUpload folder={`profiles/${user.id}`} value={form.avatarUrl ? [form.avatarUrl] : []} onChange={(urls) => set("avatarUrl", urls[0] ?? "")} max={1} variant="avatar" label="Profile photo" />

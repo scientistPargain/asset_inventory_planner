@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
-import { Nav } from "@/components/nav";
+import { AppShell } from "@/components/app-shell";
+import { ShellProvider } from "@/components/shell-context";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -33,18 +29,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full bg-slate-100/80 text-foreground">
         <Providers>
-          <Suspense fallback={<div className="h-[61px] border-b border-border/70 bg-card/80 print:hidden" />}>
-            <Nav />
-          </Suspense>
-          <div className="flex-1">{children}</div>
+          <ShellProvider>
+            <Suspense fallback={<div className="min-h-screen bg-slate-100/80" />}>
+              <AppShell>{children}</AppShell>
+            </Suspense>
+          </ShellProvider>
           <Toaster richColors />
-          <footer className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground print:hidden">
-            Demo data for planning decisions. Scoring is transparent and assumption-based — verify before field action.
-          </footer>
         </Providers>
       </body>
     </html>

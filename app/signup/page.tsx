@@ -43,7 +43,7 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-16">
+    <main className="mx-auto max-w-lg px-6 py-16">
       <h1 className="font-heading text-3xl font-semibold">Create account</h1>
       <p className="mt-2 text-sm text-muted-foreground">Set up your planner profile and verify your email.</p>
       <form onSubmit={submit} className="mt-6 space-y-3">

@@ -1,7 +1,7 @@
 import type { Asset } from "@/models/types";
 
-// Fixed reference date keeps the demo deterministic; the UI shows this assumption.
-export const REFERENCE_DATE = new Date("2026-11-26T00:00:00Z");
+// As-of date for deterministic scoring; update when reviewing a new planning cycle.
+export const REFERENCE_DATE = new Date("2026-11-30T00:00:00Z");
 
 export const assets: Asset[] = [
   {
