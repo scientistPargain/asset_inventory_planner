@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const GITHUB_PAGES_URL = "https://scientistPargain.github.io/asset_inventory_planner/";
 
 export default function MovedPage() {
-  const [seconds, setSeconds] = useState(5);
+  const [seconds, setSeconds] = useState(10);
 
   useEffect(() => {
     if (seconds <= 0) {
@@ -34,7 +34,7 @@ export default function MovedPage() {
             <span className="font-mono text-base font-semibold tabular-nums text-slate-900">{seconds}s</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full bg-primary transition-all duration-1000 ease-linear" style={{ width: `${((5 - seconds) / 5) * 100}%` }} />
+            <div className="h-full bg-primary transition-all duration-1000 ease-linear" style={{ width: `${((10 - seconds) / 10) * 100}%` }} />
           </div>
         </div>
 
