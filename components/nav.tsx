@@ -14,7 +14,7 @@ const baseLinks = [
   { href: "/assets", label: "Inventory", icon: Warehouse },
   { href: "/plan", label: "Plan", icon: ListOrdered },
   { href: "/work-orders", label: "Work Orders", icon: ClipboardList },
-  { href: "/report", label: "Report", icon: FileText },
+  { href: "/plan?report=1", label: "Report", icon: FileText },
 ];
 
 export function Nav() {

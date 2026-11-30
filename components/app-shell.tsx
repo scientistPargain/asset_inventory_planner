@@ -36,7 +36,7 @@ function pageTitle(pathname: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isAuth = ["/login", "/signup", "/verify-email"].includes(pathname);
+  const isAuth = ["/login", "/signup"].includes(pathname);
   const { title, actions } = useShellState();
   const { user, loading, signOut } = useAuth();
   const { data: profile } = useProfile(user?.id);

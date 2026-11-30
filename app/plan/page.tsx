@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ChevronDown, Download, FileText, RotateCcw, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePlan } from "@/hooks/usePlan";
+import { useAssets } from "@/hooks/useAssets";
 import { useAddWorkOrder } from "@/hooks/useWorkOrders";
 import { useAdmin } from "@/hooks/useAdmin";
 import { usePageShell } from "@/components/shell-context";
@@ -52,9 +54,12 @@ function breakdown(item: PlanItem, weights: ScoringWeights) {
   return raw.map((r) => ({ ...r, pct: (r.value / sum) * 100 }));
 }
 
-export default function PlanPage() {
+function PlanContent() {
+  const params = useSearchParams();
+  const [reportView, setReportView] = useState(params.get("report") === "1");
   const [weights, setWeights] = useState<ScoringWeights>(DEFAULT_WEIGHTS);
   const { data: plan, isLoading } = usePlan(weights);
+  const { data: assets } = useAssets();
   const addWorkOrder = useAddWorkOrder();
   const { isAdmin } = useAdmin();
   const totalWeight = Math.round(Object.values(weights).reduce((a, b) => a + b, 0) * 100);
@@ -76,11 +81,52 @@ export default function PlanPage() {
   const actions = useMemo(() => (
     <div className="flex flex-wrap gap-2">
       <button onClick={() => setWeights(DEFAULT_WEIGHTS)} className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset weights</span></button>
-      <Link href="/report" className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"><FileText className="h-4 w-4" /><span className="hidden sm:inline">Print report</span></Link>
+      <button onClick={() => setReportView((v) => !v)} className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"><FileText className="h-4 w-4" /><span className="hidden sm:inline">{reportView ? "Plan view" : "Report view"}</span></button>
+      {reportView && <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"><span className="hidden sm:inline">Print / Save PDF</span><span className="sm:hidden">Print</span></button>}
       <button onClick={exportPlan} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-[#1E40AF]"><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span></button>
     </div>
-  ), [plan]); // eslint-disable-line react-hooks/exhaustive-deps
-  usePageShell("Plan", actions);
+  ), [plan, reportView]); // eslint-disable-line react-hooks/exhaustive-deps
+  usePageShell(reportView ? "Report" : "Plan", actions);
+
+  if (reportView) {
+    return (
+      <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5 print:px-0 print:py-0">
+        <p className="mb-5 text-sm text-muted-foreground print:hidden">Printable summary for procurement and maintenance planning.</p>
+        <div className="hidden print:block mb-6"><h1 className="text-2xl font-semibold">Asset Planning Report</h1><p className="text-sm">Reference date: {formatDate(REFERENCE_DATE.toISOString())}</p></div>
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-2">Assumptions</h2>
+          <ul className="text-sm list-disc pl-5 space-y-1 text-muted-foreground print:text-black">
+            <li>Reference date: {formatDate(REFERENCE_DATE.toISOString())}. Remaining life = expected life - age (heuristic).</li>
+            <li>Weights: Condition {DEFAULT_WEIGHTS.condition*100}%, Age {DEFAULT_WEIGHTS.age*100}%, Maintenance {DEFAULT_WEIGHTS.maintenance*100}%, Criticality {DEFAULT_WEIGHTS.criticality*100}%, Lead time {DEFAULT_WEIGHTS.leadTime*100}%.</li>
+            <li>Lead-time risk flags assets when remaining life is close to procurement lead time.</li>
+          </ul>
+        </section>
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-3">Prioritized Plan</h2>
+          <div className="space-y-3">
+            {(plan ?? []).map((item, i) => (
+              <div key={item.asset.id} className="rounded-md border border-border p-4 print:break-inside-avoid">
+                <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs">#{i+1}</span><span className="font-semibold">{item.asset.name}</span><span className="text-xs text-muted-foreground print:text-black">{item.asset.substation} · {item.asset.condition} · {item.action} · Score {item.priorityScore}</span></div>
+                <div className="text-xs mt-1 text-muted-foreground print:text-black">Suggested: {formatDate(item.suggestedByDate)} · Order by: {item.orderByDate ? formatDate(item.orderByDate) : "N/A"} · {item.action === "Replace" ? "Replacement cost" : "Replacement cost if deferred"}: {formatUsd(item.asset.replacementCostUsd)} · Lead time: {item.asset.leadTimeMonths} mo</div>
+                <ul className="mt-2 text-xs list-disc pl-5 space-y-0.5">{item.reasons.map((r, idx)=><li key={idx}>{r}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold mb-3">Damage Markers</h2>
+          <div className="space-y-2 text-sm">
+            {(assets ?? []).flatMap((a) => a.damageMarkers.map((m) => ({ asset: a, m }))).map(({ asset, m }) => (
+              <div key={m.id} className="border-b border-border pb-2 print:break-inside-avoid">
+                <span className="font-medium">{asset.name}</span> - {m.severity}: {m.note} {m.photoUrl ? `(Photo: ${m.photoUrl})` : ""}
+              </div>
+            ))}
+            {(assets ?? []).every((a) => a.damageMarkers.length === 0) && <div className="text-muted-foreground print:text-black">No damage markers recorded.</div>}
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
@@ -144,4 +190,8 @@ export default function PlanPage() {
       </div>
     </main>
   );
+}
+
+export default function PlanPage() {
+  return <Suspense fallback={<main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-4 sm:py-5"><Skeleton className="h-10 w-48" /><Skeleton className="mt-4 h-40 w-full" /></main>}><PlanContent /></Suspense>;
 }
